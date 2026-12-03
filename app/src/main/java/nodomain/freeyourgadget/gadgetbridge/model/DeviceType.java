@@ -469,6 +469,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.jabra.JabraEvolve65Coordinat
 import nodomain.freeyourgadget.gadgetbridge.devices.jyou.BFH16DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jyou.TeclastH30.TeclastH30Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jyou.y5.Y5Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.keephealth.Anko43721177Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.keephealth.C60DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.laxasfit.LaxasFitCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.lefun.BohemicSmartBraceletDeviceCoordinator;
@@ -494,6 +495,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.moondrop.MoondropSpaceTravel
 import nodomain.freeyourgadget.gadgetbridge.devices.moondrop.MoondropSpaceTravelCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.AdvanWatchSE1AICoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.AltVibeCoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.Anko43725717Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.BettdowFB051Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.BlackviewR60Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.C20Coordinator;
@@ -552,6 +554,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT100Coordin
 import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT110Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT200Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT300Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT500ProCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.veryfit.RealmeWatch5Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.redmibuds.RedmiBuds3ProCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.redmibuds.RedmiBuds4ActiveCoordinator;
@@ -1283,6 +1286,7 @@ public enum DeviceType {
     REALME_BUDS_T100(RealmeBudsT100Coordinator::new),
     REALME_BUDS_T200(RealmeBudsT200Coordinator::new),
     REALME_BUDS_T300(RealmeBudsT300Coordinator::new),
+    REALME_BUDS_T500_PRO(RealmeBudsT500ProCoordinator::new),
     REALME_BUDS_AIR_5_PRO(RealmeBudsAir5ProCoordinator::new),
     REALME_BUDS_AIR_6(RealmeBudsAir6Coordinator::new),
     REALME_BUDS_AIR_6_PRO(RealmeBudsAir6ProCoordinator::new),
@@ -1395,6 +1399,8 @@ public enum DeviceType {
     F8SCALE(F8ScaleCoordinator::new),
     EIGHTBITDO_MICRO(EightBitDoMicroCoordinator::new),
     INNOVO_IP900BP_B(InnovoPulseOximeterCoordinator::new),
+    ANKO_43721177(Anko43721177Coordinator::new),
+    ANKO_43725717(Anko43725717Coordinator::new),
     TEST(TestDeviceCoordinator::new);
 
     private final CoordinatorBuilder coordinatorBuilder;

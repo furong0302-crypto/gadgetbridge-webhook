@@ -673,12 +673,11 @@ public class WorkoutDetailsParserTest {
      * Build a treadmill-v5 DETAILS payload. Distinct signature on the same version 5 as the
      * cycling layout, so it needs its own builder. Single segment, no record-count field in
      * the 115-byte header (parser falls back to consuming the whole buffer); start ts lives at
-     * header offset 2. Each record is 8 bytes: [reserved][hr][reserved][speed][4×reserved],
-     * where speed is in units of 0.1 km/h.
+     * header offset 2.
      *
-     * @param records each element is {hr, speed01kmh}
+     * @param records 8-byte records as hex
      */
-    private static byte[] buildTreadmillV5Bytes(final int startTs, final int[][] records) {
+    private static byte[] buildTreadmillV5Bytes(final int startTs, final String... records) {
         final byte[] signature = {(byte) 0xEC, (byte) 0xCC, (byte) 0x80, (byte) 0x28, (byte) 0x06};
         final int segmentHeaderSize = 115;
         final int recordSize = 8;
@@ -695,12 +694,8 @@ public class WorkoutDetailsParserTest {
         ByteBuffer.wrap(hdr).order(ByteOrder.LITTLE_ENDIAN).putInt(2, startTs);
         buf.put(hdr);
 
-        for (final int[] rec : records) {
-            buf.put((byte) 0);          // reserved
-            buf.put((byte) rec[0]);     // hr
-            buf.put((byte) 0);          // reserved
-            buf.put((byte) rec[1]);     // speed (0.1 km/h)
-            buf.putInt(0);              // reserved
+        for (final String rec : records) {
+            buf.put(hex(rec));
         }
 
         final byte[] arr = buf.array();
@@ -708,51 +703,61 @@ public class WorkoutDetailsParserTest {
         return buf.array();
     }
 
+    /// Mi Band 8 treadmill run, 21 Jun 2026 (#6335): six consecutive records.
+    private static final String[] TREADMILL_V5_RECORDS = {
+            "03 73 1B 59 00 00 00 00",
+            "03 74 1B 59 00 00 00 00",
+            "02 75 0F 4E 00 00 00 00",
+            "03 76 1D 5E 00 00 00 00",
+            "02 76 0F 4E 00 00 00 00",
+            "03 76 1B 59 00 00 00 00",
+    };
+
     @Test
     public void testV5TreadmillSingleSegment() {
         final int startTs = 1782063192;
-        final byte[] bytes = buildTreadmillV5Bytes(startTs, new int[][]{
-                {100, 50}, // 5.0 km/h
-                {135, 78}, // 7.8 km/h
-                {165, 94}, // 9.4 km/h
-        });
+        final byte[] bytes = buildTreadmillV5Bytes(startTs, TREADMILL_V5_RECORDS);
 
         final List<WorkoutDetailRecord> records =
-                WorkoutDetailsParser.parseBytes(makeFileId(5), bytes);
+                WorkoutDetailsParser.parseBytes(makeFileId(SUBTYPE_TREADMILL, 5), bytes);
 
         assertNotNull(records);
-        assertEquals(3, records.size());
-        assertEquals(100, records.get(0).hr);
-        assertEquals(135, records.get(1).hr);
-        assertEquals(165, records.get(2).hr);
-        // speed stored raw in 0.1 km/h units
-        assertEquals(Integer.valueOf(50), records.get(0).speedRaw);
-        assertEquals(Integer.valueOf(94), records.get(2).speedRaw);
+        assertEquals(6, records.size());
+        assertEquals(115, records.get(0).hr);
+        assertEquals(3, records.get(0).steps.intValue());
+        assertEquals(0, records.get(0).calories.intValue());
+        assertEquals(27, records.get(0).distanceDm.intValue());
+        assertEquals(89, records.get(0).stepLengthCm.intValue());
+        assertEquals(2, records.get(2).steps.intValue());
+        assertEquals(15, records.get(2).distanceDm.intValue());
         // timestamps increment per second from the segment start
         assertEquals(startTs, records.get(0).ts);
-        assertEquals(startTs + 2, records.get(2).ts);
+        assertEquals(startTs + 5, records.get(5).ts);
+        // no cadence in the records: steps over the seconds so far, x 60
+        assertEquals(180, records.get(0).cadence.intValue());
+        assertEquals(16 * 60 / 6, records.get(5).cadence.intValue());
     }
 
     @Test
     public void testGetActivityTrackV5Treadmill() {
-        final int startTs = 1782063192;
-        final byte[] bytes = buildTreadmillV5Bytes(startTs, new int[][]{
-                {120, 0},  // belt stopped → speed 0
-                {140, 90}, // 9.0 km/h → 2.5 m/s
-        });
+        final byte[] bytes = buildTreadmillV5Bytes(1782063192, TREADMILL_V5_RECORDS);
 
         final ActivityTrack track =
-                new WorkoutDetailsParser().getActivityTrack(makeFileId(5), bytes);
+                new WorkoutDetailsParser().getActivityTrack(makeFileId(SUBTYPE_TREADMILL, 5), bytes);
 
         assertNotNull(track);
         final List<ActivityPoint> points = track.getAllPoints();
-        assertEquals(2, points.size());
-        assertEquals(120, points.get(0).getHeartRate());
-        // a measured 0, not the unset default of -1
-        assertEquals(0f, points.get(0).getSpeed(), 0.001f);
-        assertEquals(140, points.get(1).getHeartRate());
-        // speed: raw 90 (0.1 km/h) / 36 = 2.5 m/s
-        assertEquals(2.5f, points.get(1).getSpeed(), 0.001f);
+        assertEquals(6, points.size());
+        assertEquals(115, points.get(0).getHeartRate());
+        // speed from the per-second distance, averaged over the records around each one:
+        // 27 + 27 + 15 dm over the first three seconds
+        assertEquals(6.9f / 3, points.get(0).getSpeed(), 0.001f);
+        // the records cover 14.0 m
+        float metres = 0;
+        for (final ActivityPoint point : points) {
+            metres += point.getSpeed();
+        }
+        assertEquals(14.0f, metres, 0.3f);
     }
 
     // ---- HR-only layouts: outdoor cycling v3 (DF CF FB), elliptical v3 (FF FF),
@@ -1497,4 +1502,129 @@ public class WorkoutDetailsParserTest {
         assertEquals(304.9, gpsPoint.getAltitude(), 0.001);
         assertEquals(92, gpsPoint.getHeartRate());
     }
+
+    // ---- Smart Band 10 Pro and Redmi Watch 2 Lite layouts, real records ----
+
+    private static final int SUBTYPE_OUTDOOR_WALKING_V1 = 0x02;
+    private static final int SUBTYPE_TREADMILL = 0x03;
+    private static final int SUBTYPE_JUMP_ROPING = 0x0E;
+
+    /** fileId placeholder, padding, {@code bitmap}, then each segment as header + records, and
+     *  the CRC32. */
+    private static byte[] buildRaw(final String bitmap, final String... segments) {
+        final ByteBuffer buf = ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN);
+        buf.put(new byte[8]);
+        buf.put(hex(bitmap));
+        for (final String segment : segments) {
+            buf.put(hex(segment));
+        }
+        final int size = buf.position() + 4;
+        final byte[] arr = java.util.Arrays.copyOf(buf.array(), size);
+        ByteBuffer.wrap(arr).order(ByteOrder.LITTLE_ENDIAN).putInt(size - 4, CheckSums.getCRC32(arr, 0, size - 4));
+        return arr;
+    }
+
+    /// Redmi Watch 2 Lite walk: bitmap EC CC flags the same four groups as EC FC, with fewer of
+    /// them marked valid. Records taken from the walk in #7422.
+    @Test
+    public void testV1OutdoorWalkingFewerValidValues() {
+        final byte[] bytes = buildV1Bytes(new byte[]{(byte) 0xEC, (byte) 0xCC}, 4,
+                new Segment(1795414992, new int[][]{{0x02, 0x6f, 0x00, 0x0d}, {0x02, 0x70, 0x00, 0x0d}}));
+
+        final List<WorkoutDetailRecord> records = WorkoutDetailsParser.parseBytes(
+                makeFileId(SUBTYPE_OUTDOOR_WALKING_V1, 1), bytes);
+
+        assertNotNull(records);
+        assertEquals(2, records.size());
+        assertEquals(111, records.get(0).hr);
+        assertEquals(112, records.get(1).hr);
+        assertEquals(2, records.get(1).steps.intValue());
+
+        // the field groups only identify the layout for the sport they were seen on
+        assertNull(WorkoutDetailsParser.parseBytes(makeFileId(1), bytes));
+    }
+
+    /// Smart Band 10 Pro weightlifting, 14 Nov 2026 (#7333): each set is an 0xa1 segment and a
+    /// short 0x20 tail that ends in a pause, then nothing is recorded during the rest. Headers
+    /// from the capture, records shortened to two and one.
+    @Test
+    public void testFreestyleV4Sets() {
+        final byte[] bytes = buildRaw("FF BB",
+                "02 00 00 00 5C 26 17 6B A1 02 00 00 00", "6E 01 00 00", "70 00 00 00",
+                "01 00 00 00 5F 26 17 6B 20 01 00 00 00", "72 01 00 00",
+                "02 00 00 00 CB 26 17 6B A1 02 00 00 00", "68 00 00 00", "6A 01 00 00",
+                "01 00 00 00 CE 26 17 6B 20 01 00 00 00", "6C 00 00 00",
+                "00 00 00 00 D0 26 17 6B A1 00 00 00 00");
+        final XiaomiActivityFileId fileId = makeFileId(0x08, 4);
+
+        final List<WorkoutDetailRecord> records = WorkoutDetailsParser.parseBytes(fileId, bytes);
+        assertNotNull(records);
+        assertEquals(6, records.size());
+        assertEquals(110, records.get(0).hr);
+        assertEquals(1, records.get(0).calories.intValue());
+
+        final ActivityTrack track = new WorkoutDetailsParser().getActivityTrack(fileId, bytes);
+        assertNotNull(track);
+        assertEquals(2, track.getSegments().size());
+        assertEquals(3, track.getSegments().get(0).size());
+        assertEquals(3, track.getSegments().get(1).size());
+        for (final ActivityTrack.SegmentInfo info : track.getSegmentInfos()) {
+            assertEquals(ActivityTrack.SegmentIntensity.ACTIVE, info.getIntensity());
+        }
+    }
+
+    /// Smart Band 10 Pro treadmill: four records from the 18 Nov 2026 run in #7333.
+    @Test
+    public void testTreadmillV9() {
+        final byte[] bytes = buildRaw("FF FF 8B FF BB BF",
+                "04 00 00 00 00 10 FE 6A 20 06 00 00 00 04 00 00 00 86 02",
+                "02 85 10 4F 00 00 40 00 00 75 86 02 00 00 48 00 39 00",
+                "03 84 13 4F 00 00 40 00 00 75 86 02 00 00 48 00 3A 00",
+                "02 85 10 4F 00 00 40 00 00 75 86 02 00 00 49 00 3A 00",
+                "02 85 10 4F 00 00 40 00 00 75 86 02 00 00 49 00 3A 00");
+
+        final List<WorkoutDetailRecord> records = WorkoutDetailsParser.parseBytes(
+                makeFileId(SUBTYPE_TREADMILL, 9), bytes);
+
+        assertNotNull(records);
+        assertEquals(4, records.size());
+        assertEquals(0x6AFE1000, records.get(0).ts);
+        assertEquals(0x6AFE1003, records.get(3).ts);
+        assertEquals(133, records.get(0).hr);
+        assertEquals(132, records.get(1).hr);
+        assertEquals(3, records.get(1).steps.intValue());
+        assertEquals(19, records.get(1).distanceDm.intValue());
+        assertEquals(117, records.get(0).cadence.intValue());
+        assertEquals(646, records.get(0).paceSecPerKm.intValue());
+        // 67 dm over the four seconds, shaped by the constant pace
+        assertEquals(6.7f / 4, records.get(0).speedMps, 0.001f);
+    }
+
+    /// Smart Band 10 Pro jump rope: a set and the rest after it, records from the 14 Nov 2026
+    /// workout in #7333. Each segment becomes an interval.
+    @Test
+    public void testJumpRopeV6Sets() {
+        final byte[] bytes = buildRaw("FF FB FF",
+                "02 00 00 00 9C A0 F8 6A 81 02 00 00 00",
+                "7D 00 9A 00 00 01",
+                "7B 01 9A 00 00 01",
+                "01 00 00 00 9E A0 F8 6A 82 00 00 00 00",
+                "8F 00 00 00 00 00");
+        final XiaomiActivityFileId fileId = makeFileId(SUBTYPE_JUMP_ROPING, 6);
+
+        final List<WorkoutDetailRecord> records = WorkoutDetailsParser.parseBytes(fileId, bytes);
+        assertNotNull(records);
+        assertEquals(3, records.size());
+        assertEquals(125, records.get(0).hr);
+        assertEquals(154, records.get(0).cadence.intValue());
+        assertEquals(1, records.get(1).calories.intValue());
+        assertEquals(143, records.get(2).hr);
+
+        final ActivityTrack track = new WorkoutDetailsParser().getActivityTrack(fileId, bytes);
+        assertNotNull(track);
+        assertEquals(2, track.getSegments().size());
+        assertEquals(ActivityTrack.SegmentIntensity.ACTIVE, track.getSegmentInfos().get(0).getIntensity());
+        assertEquals(ActivityTrack.SegmentIntensity.REST, track.getSegmentInfos().get(1).getIntensity());
+    }
+
 }
