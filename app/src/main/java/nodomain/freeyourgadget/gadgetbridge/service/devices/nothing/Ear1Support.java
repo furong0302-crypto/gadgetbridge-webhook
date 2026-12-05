@@ -43,12 +43,14 @@ import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMo
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingTapAction;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
+import nodomain.freeyourgadget.gadgetbridge.model.FindDeviceTarget;
 import nodomain.freeyourgadget.gadgetbridge.service.AbstractHeadphoneBTBRDeviceSupport;
 import nodomain.freeyourgadget.gadgetbridge.service.btbr.TransactionBuilder;
 
 import static nodomain.freeyourgadget.gadgetbridge.util.CheckSums.getCRC16ansi;
 import static nodomain.freeyourgadget.gadgetbridge.util.GB.hexdump;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
@@ -83,6 +85,9 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         sendCommand(builder, nothingProtocol.encodeAudioModeStatusReq());
         if (!getCoordinator().getEqualizerPresets().isEmpty()) {
             sendCommand(builder, nothingProtocol.encodeEqualizerStatusReq());
+        }
+        if (getCoordinator().supportsCustomEqualizer()) {
+            sendCommand(builder, nothingProtocol.encodeCustomEqualizerStatusReq());
         }
         if (getCoordinator().supportsUltraBass()) {
             sendCommand(builder, nothingProtocol.encodeUltraBassStatusReq());
@@ -127,8 +132,20 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
     }
 
     @Override
-    public void onFindDevice(boolean start) {
-        sendCommand("find device", nothingProtocol.encodeFindDevice(start));
+    public void onFindDevice(final boolean start, @NonNull final FindDeviceTarget target) {
+        if (!getCoordinator().supportsFindDevicePerEarbud(getDevice())) {
+            sendCommand("find device", nothingProtocol.encodeFindDevice(start));
+            return;
+        }
+
+        final TransactionBuilder builder = createTransactionBuilder("find device " + target);
+        if (target != FindDeviceTarget.RIGHT) {
+            sendCommand(builder, nothingProtocol.encodeFindEarbud(NothingProtocol.battery_earphone_left, start));
+        }
+        if (target != FindDeviceTarget.LEFT) {
+            sendCommand(builder, nothingProtocol.encodeFindEarbud(NothingProtocol.battery_earphone_right, start));
+        }
+        builder.queue();
     }
 
     @Override
@@ -160,6 +177,18 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                 break;
             case DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER:
                 sendCommand("set equalizer", nothingProtocol.encodeEqualizer(prefs));
+                break;
+            case NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_BASS:
+            case NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_MID:
+            case NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_TREBLE:
+                sendCommand(
+                        "set custom equalizer",
+                        nothingProtocol.encodeCustomEqualizer(
+                                prefs.getInt(NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_BASS, 0),
+                                prefs.getInt(NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_MID, 0),
+                                prefs.getInt(NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_TREBLE, 0)
+                        )
+                );
                 break;
             case DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_ULTRA_BASS_ENABLED:
             case DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_ULTRA_BASS_LEVEL:
@@ -224,6 +253,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         private static final short equalizer_status = (short) 0xc050;
         private static final short ultra_bass_status = (short) 0xc04e;
         private static final short spatial_audio_status = (short) 0xc04f;
+        private static final short custom_equalizer_status = (short) 0xc044;
 
         private static final short unk_maybe_ack = (short) 0xf002;
         private static final short unk_close_case = (short) 0xe002; //sent twice when the case is closed with earphones in
@@ -237,13 +267,18 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         private static final short equalizer = (short) 0xf01d;
         private static final short ultra_bass = (short) 0xf051;
         private static final short spatial_audio = (short) 0xf052;
+        private static final short custom_equalizer = (short) 0xf041;
+
+        private static final byte CUSTOM_EQ_BAND_BASS = 0x00;
+        private static final byte CUSTOM_EQ_BAND_MID = 0x01;
+        private static final byte CUSTOM_EQ_BAND_TREBLE = 0x02;
 
         private final boolean incrementCounter;
         private int messageCounter = 0x00;
 
         private final HashMap<Byte, GBDeviceEventBatteryInfo> batteries;
-        private static final byte battery_earphone_left = 0x02;
-        private static final byte battery_earphone_right = 0x03;
+        static final byte battery_earphone_left = 0x02;
+        static final byte battery_earphone_right = 0x03;
         private static final byte battery_case = 0x04;
 
         public GBDeviceEvent[] decodeResponse(byte[] responseData) {
@@ -308,6 +343,11 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                     break;
                 case spatial_audio_status:
                     devEvts.add(handleSpatialAudio(payload));
+                    break;
+                case custom_equalizer_status:
+                    if (payload.length > 0) {
+                        devEvts.add(handleCustomEqualizerStatus(payload));
+                    }
                     break;
                 case low_latency_status:
                     devEvts.add(handleLowLatency(payload));
@@ -382,6 +422,10 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
             return encodeMessage((short) 0x120, equalizer_status, new byte[]{});
         }
 
+        byte[] encodeCustomEqualizerStatusReq() {
+            return encodeMessage((short) 0x120, custom_equalizer_status, new byte[]{});
+        }
+
         byte[] encodeUltraBassStatusReq() {
             return encodeMessage((short) 0x120, ultra_bass_status, new byte[]{});
         }
@@ -444,6 +488,34 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
             }
 
             preferencesEvent.withPreferences(equalizerPreset.toPreferences());
+            return preferencesEvent;
+        }
+
+        private GBDeviceEventUpdatePreferences handleCustomEqualizerStatus(final byte[] payload) {
+            final GBDeviceEventUpdatePreferences preferencesEvent = new GBDeviceEventUpdatePreferences();
+            LOG.debug("Custom equalizer status: {}", hexdump(payload));
+
+            final ByteBuffer buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN);
+            final int count = buf.get() & 0xff;
+            final float preGain = buf.getFloat();
+            for (int i = 0; i < count && buf.remaining() >= 13; i++) {
+                final byte band = buf.get();
+                final float gain = buf.getFloat();
+                final float frequency = buf.getFloat();
+                final float q = buf.getFloat();
+                final String key = switch (band) {
+                    case CUSTOM_EQ_BAND_BASS -> NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_BASS;
+                    case CUSTOM_EQ_BAND_MID -> NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_MID;
+                    case CUSTOM_EQ_BAND_TREBLE -> NothingBudsPreferences.PREF_NOTHING_CUSTOM_EQ_TREBLE;
+                    default -> null;
+                };
+                if (key == null) {
+                    LOG.warn("Unknown custom equalizer band {}", band);
+                    continue;
+                }
+                LOG.debug("Equalizer band {}: gain={}, frequency={}, q={}", band, gain, frequency, q);
+                preferencesEvent.withPreference(key, Math.round(gain));
+            }
             return preferencesEvent;
         }
 
@@ -574,6 +646,34 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         public byte[] encodeFindDevice(boolean start) {
             byte payload = (byte) (start ? 0x01 : 0x00);
             return encodeMessage((short) 0x120, find_device, new byte[]{payload});
+        }
+
+        public byte[] encodeFindEarbud(final byte earbud, final boolean start) {
+            return encodeMessage((short) 0x120, find_device, new byte[]{earbud, (byte) (start ? 0x01 : 0x00)});
+        }
+
+        byte[] encodeCustomEqualizer(final int bass, final int mid, final int treble) {
+            final ByteBuffer buf = ByteBuffer.allocate(53).order(ByteOrder.LITTLE_ENDIAN);
+            buf.put((byte) 3);
+            // pre-gain: the negated highest positive gain
+            buf.putFloat(-Math.max(0f, Math.max(bass, Math.max(mid, treble))));
+            // send the bands in the same order as the official app
+            putCustomEqualizerBand(buf, CUSTOM_EQ_BAND_MID, mid, 980f, 0.7f);
+            putCustomEqualizerBand(buf, CUSTOM_EQ_BAND_TREBLE, treble, 6900f, 1.0f);
+            putCustomEqualizerBand(buf, CUSTOM_EQ_BAND_BASS, bass, 140f, 0.8f);
+            // the last 9 bytes are always zero
+            return encodeMessage((short) 0x120, custom_equalizer, buf.array());
+        }
+
+        private static void putCustomEqualizerBand(final ByteBuffer buf,
+                                                   final byte band,
+                                                   final int gain,
+                                                   final float frequency,
+                                                   final float q) {
+            buf.put(band);
+            buf.putFloat(gain);
+            buf.putFloat(frequency);
+            buf.putFloat(q);
         }
 
         public byte[] encodeSetTime() {
