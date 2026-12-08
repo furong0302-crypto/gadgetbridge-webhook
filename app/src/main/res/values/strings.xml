@@ -2516,6 +2516,7 @@
     <string name="devicetype_mykronoz_zetime" translatable="false">MyKronoz ZeTime</string>
     <string name="devicetype_id115" translatable="false">ID115</string>
     <string name="devicetype_realme_watch_5" translatable="false">realme Watch 5</string>
+    <string name="devicetype_id208_plus" translatable="false">ID208 Plus</string>
     <string name="devicetype_watch9" translatable="false">Watch 9</string>
     <string name="devicetype_watchx" translatable="false">Watch X</string>
     <string name="devicetype_watchxplus" translatable="false">Watch X Plus</string>
@@ -2735,6 +2736,7 @@
     <string name="devicetype_colmi_p81" translatable="false">Colmi P81</string>
     <string name="devicetype_itech_active_3" translatable="false">iTECH Active 3</string>
     <string name="devicetype_zl02d" translatable="false">ZL02D</string>
+    <string name="devicetype_liu_jo_energy" translatable="false">Liu Jo Energy</string>
     <string name="devicetype_blackview_r60" translatable="false">Blackview R60</string>
     <string name="devicetype_misirun_c17" translatable="false">Misirun C17</string>
     <string name="devicetype_c20" translatable="false">C20</string>
@@ -3006,6 +3008,14 @@
     <string name="zepp_os_watchface_digital_wraith">Digital Wraith</string>
     <string name="zepp_os_watchface_vital_orange">Vital Orange</string>
     <string name="zepp_os_watchface_vital">Vital</string>
+    <string name="zepp_os_watchface_band7_big_digits">Big digits</string>
+    <string name="zepp_os_watchface_band7_outline">Outline</string>
+    <string name="zepp_os_watchface_band7_italic_digits">Italic digits</string>
+    <string name="zepp_os_watchface_band7_shimmer">Shimmer</string>
+    <string name="zepp_os_watchface_band7_colorful_analog">Colorful analog</string>
+    <string name="zepp_os_watchface_band7_sport_big_digits">Sport big digits</string>
+    <string name="zepp_os_watchface_band7_color_bars">Color bars</string>
+    <string name="zepp_os_watchface_band7_graphene">Graphene</string>
     <string name="zepp_os_sun_moon_utc_title">Send sun/moon times in UTC</string>
     <string name="zepp_os_sun_moon_utc_summary">Enable this if your watch is displaying wrong values for sun and moon times</string>
     <string name="yesterdays_activity">Yesterday\'s Activity</string>
@@ -3919,6 +3929,7 @@
     <string name="devicetype_nothingear1" translatable="false">Nothing Ear (1)</string>
     <string name="devicetype_nothingear2" translatable="false">Nothing Ear (2)</string>
     <string name="devicetype_nothing_ear_a" translatable="false">Nothing Ear (a)</string>
+    <string name="devicetype_nothing_ear_open" translatable="false">Nothing Ear (Open)</string>
     <string name="devicetype_nothingearstick" translatable="false">Nothing Ear (Stick)</string>
     <string name="devicetype_nothing_cmf_buds_2" translatable="false">CMF Buds 2</string>
     <string name="devicetype_nothing_cmf_buds_2a" translatable="false">CMF Buds 2a</string>

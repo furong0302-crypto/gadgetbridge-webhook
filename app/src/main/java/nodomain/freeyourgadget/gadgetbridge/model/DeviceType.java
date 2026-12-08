@@ -512,6 +512,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.ITechActive3Coordina
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.KT80Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.KsixVentureCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.L70Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.LiuJoEnergyCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MT55Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MisirunC17Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.P22B1Coordinator;
@@ -527,6 +528,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.nothing.CmfBudsPro2Coordinat
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.Ear1Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.Ear2Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.EarACoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.EarOpenCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.EarStickCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nut.NutCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nxwear.NxWearB8Coordinator;
@@ -555,6 +557,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT110Coordin
 import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT200Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT300Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.realme.RealmeBudsT500ProCoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.veryfit.ID208PlusCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.veryfit.RealmeWatch5Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.redmibuds.RedmiBuds3ProCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.redmibuds.RedmiBuds4ActiveCoordinator;
@@ -856,6 +859,7 @@ public enum DeviceType {
     ZETIME(ZeTimeCoordinator::new),
     ID115(ID115Coordinator::new),
     REALME_WATCH_5(RealmeWatch5Coordinator::new),
+    ID208_PLUS(ID208PlusCoordinator::new),
     WATCH9(Watch9DeviceCoordinator::new),
     WATCHXPLUS(WatchXPlusDeviceCoordinator::new),
     ROIDMI(Roidmi1Coordinator::new),
@@ -1109,6 +1113,7 @@ public enum DeviceType {
     NOTHING_EAR1(Ear1Coordinator::new),
     NOTHING_EAR2(Ear2Coordinator::new),
     NOTHING_EAR_A(EarACoordinator::new),
+    NOTHING_EAR_OPEN(EarOpenCoordinator::new),
     NOTHING_EAR_STICK(EarStickCoordinator::new),
     NOTHING_CMF_BUDS_2(CmfBuds2Coordinator::new),
     NOTHING_CMF_BUDS_2A(CmfBuds2aCoordinator::new),
@@ -1343,6 +1348,7 @@ public enum DeviceType {
     FIREBOLTT_NINJA_PHANTOM(FireBolttNinjaPhantomCoordinator::new),
     VIRAN_C29(ViranC29Coordinator::new),
     ZL02D(ZL02DCoordinator::new),
+    LIU_JO_ENERGY(LiuJoEnergyCoordinator::new),
     R50PRO(R50ProCoordinator::new),
     RAINBUVVY_T97(RainbuvvyT97Coordinator::new),
     MT55(MT55Coordinator::new),
