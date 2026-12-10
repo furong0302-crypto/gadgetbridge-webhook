@@ -238,6 +238,7 @@
     <string name="device_card_items_reset_confirmation">Reset the order of the device card items, and restore the removed items?</string>
     <string name="device_card_quick_controls_reset_confirmation">Reset the order of the quick controls, and restore the removed quick controls?</string>
     <string name="pref_header_display">Display</string>
+    <string name="pref_header_watch_apps">Watch Apps</string>
     <string name="pref_header_generic">Generic</string>
     <string name="pref_header_health">Health</string>
     <string name="pref_header_sound_vibration">Sound &amp; Vibration</string>
@@ -2562,6 +2563,7 @@
     <string name="devicetype_ak102" translatable="false">AK102</string>
     <string name="devicetype_ak75_pro" translatable="false">AK75 PRO</string>
     <string name="devicetype_ak86" translatable="false">AK86</string>
+    <string name="devicetype_swiss_military_dom4" translatable="false">Swiss Military DOM 4</string>
     <string name="devicetype_domyos_t540" translatable="false">Domyos T540</string>
     <string name="devicetype_concept2_pm5" translatable="false">Concept2 PM5</string>
     <string name="devicetype_even_realities_g1" translatable="false">Even Realities G1</string>
