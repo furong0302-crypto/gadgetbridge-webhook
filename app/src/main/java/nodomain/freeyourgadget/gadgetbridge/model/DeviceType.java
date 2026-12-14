@@ -467,6 +467,8 @@ import nodomain.freeyourgadget.gadgetbridge.devices.itag.ITagCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jabra.JabraEvolve255Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jabra.JabraEvolve265Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jabra.JabraEvolve65Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.jbl.JblTuneBuds2Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.jbl.JblTuneFlex2Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jyou.BFH16DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jyou.TeclastH30.TeclastH30Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.jyou.y5.Y5Coordinator;
@@ -576,6 +578,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.sbm_67.SilverCrestSBM67Coord
 import nodomain.freeyourgadget.gadgetbridge.devices.scannable.ScannableDeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.sennheiser.SennheiserMomentum3WirelessCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.sennheiser.SennheiserMomentumInEarWirelessCoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.sennheiser.SennheiserMomentumTrueWireless4Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.shokz.ShokzOpenFitProCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.shokz.ShokzOpenRunPro2Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.shokz.ShokzOpenSwimProCoordinator;
@@ -1363,11 +1366,14 @@ public enum DeviceType {
     EARFUN_FREE_PRO_3(EarFunFreePro3Coordinator::new),
     SENNHEISER_MOMENTUM_IN_EAR_WIRELESS(SennheiserMomentumInEarWirelessCoordinator::new),
     SENNHEISER_MOMENTUM_3_WIRELESS(SennheiserMomentum3WirelessCoordinator::new),
+    SENNHEISER_MOMENTUM_TRUE_WIRELESS_4(SennheiserMomentumTrueWireless4Coordinator::new),
     SCANNABLE(ScannableDeviceCoordinator::new),
     CYCLING_SENSOR(CyclingSensorCoordinator::new),
     BLE_GATT_CLIENT(BleGattClientCoordinator::new),
     MARSTEK_B2500(MarstekB2500DeviceCoordinator::new),
     GENERIC_HEADPHONES(GenericHeadphonesCoordinator::new),
+    JBL_TUNE_BUDS_2(JblTuneBuds2Coordinator::new),
+    JBL_TUNE_FLEX_2(JblTuneFlex2Coordinator::new),
     GENERIC_THERMAL_PRINTER(ThermalPrinterCoordinator::new),
     GENERIC_HEART_RATE(GenericHeartRateCoordinator::new),
     ULTRAHUMAN_RING_AIR(UltrahumanDeviceCoordinator::new),

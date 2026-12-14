@@ -35,7 +35,7 @@ public final class GearFitConstants {
     public static final UUID UUID_SERVICE = UUID.fromString("9c86c750-870d-11e3-baa7-0800200c9a66");
 
     public static final int BUFFER_SIZE = 8192;
-    public static final int MAX_PAYLOAD_SIZE = 4096;
+    public static final int MAX_PAYLOAD_SIZE = 1024 * 1024;
     public static final int FRAME_HEADER_SIZE = 5;
     public static final int MAX_STRING8_BYTES = 254;
     public static final int UTF16_BOM_SIZE = 2;
@@ -59,6 +59,7 @@ public final class GearFitConstants {
     public static final int MAX_PENDING_GPS_TRACKS = 20;
     public static final int MAX_ACTIVE_NOTIFICATIONS = 100;
     public static final int MAX_CANNED_REPLY_MESSAGES = 10;
+    public static final long FETCH_TIMEOUT_MILLIS = 60_000L;
     public static final float MAX_GPS_POINT_DISTANCE_METERS = 5000f;
     public static final long GPS_TRACK_MATCH_WINDOW_MILLIS = TimeUnit.MINUTES.toMillis(5);
     public static final long MAX_SLEEP_WINDOW_MILLIS = TimeUnit.HOURS.toMillis(24);
@@ -182,9 +183,7 @@ public final class GearFitConstants {
     public static final int HEALTH_GPS_EXERCISE_START = 19;
     public static final int HEALTH_GPS_RESULT = 22;
 
-    /** Quiet time after the last fitness frame before the sync is considered complete. */
-    public static final long FITNESS_SYNC_SETTLE_MILLIS = 1500;
-    public static final long BATTERY_REFRESH_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(1);
+    public static final long BATTERY_REFRESH_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(5);
     public static final int HEALTH_MENU_RESPONSE = 28;
     public static final int HEALTH_MENU = 27;
     public static final int HEALTH_CANCEL = 10;

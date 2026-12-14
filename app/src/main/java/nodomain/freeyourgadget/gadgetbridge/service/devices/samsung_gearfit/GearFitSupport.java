@@ -19,7 +19,25 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.service.devices.samsung_gearfit;
 
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.ACTIVE_SECONDS;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.ALTITUDE_MAX;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.ALTITUDE_MIN;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.ASCENT_DISTANCE;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.CALORIES_BURNT;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.DESCENT_DISTANCE;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.DISTANCE_METERS;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.HR_AVG;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.HR_MAX;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.SPEED_AVG;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.SPEED_MAX;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_BPM;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_KCAL;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_METERS;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_METERS_PER_SECOND;
+import static nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries.UNIT_SECONDS;
+
 import android.Manifest;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.location.Location;
@@ -32,7 +50,6 @@ import androidx.core.content.ContextCompat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -41,15 +58,20 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import lineageos.weather.util.TemperatureUtils;
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
+import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.activities.SettingsActivity;
 import nodomain.freeyourgadget.gadgetbridge.database.DBHandler;
+import nodomain.freeyourgadget.gadgetbridge.database.DBHelper;
 import nodomain.freeyourgadget.gadgetbridge.devices.BaseActivitySummaryProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.samsung_gearfit.GearFitActivitySampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventCallControl;
@@ -62,12 +84,16 @@ import nodomain.freeyourgadget.gadgetbridge.externalevents.gps.GBLocationProvide
 import nodomain.freeyourgadget.gadgetbridge.externalevents.gps.GBLocationService;
 import nodomain.freeyourgadget.gadgetbridge.externalevents.AlarmClockReceiver;
 import nodomain.freeyourgadget.gadgetbridge.entities.BaseActivitySummary;
+import nodomain.freeyourgadget.gadgetbridge.entities.BaseActivitySummaryDao;
 import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession;
+import nodomain.freeyourgadget.gadgetbridge.entities.Device;
 import nodomain.freeyourgadget.gadgetbridge.entities.GearFitActivitySample;
+import nodomain.freeyourgadget.gadgetbridge.entities.GearFitActivitySampleDao;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivitySample;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityPoint;
+import nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryData;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityTrack;
 import nodomain.freeyourgadget.gadgetbridge.model.Alarm;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
@@ -88,17 +114,18 @@ import nodomain.freeyourgadget.gadgetbridge.service.btbr.TransactionBuilder;
 public class GearFitSupport extends AbstractBTBRDeviceSupport {
     private static final Logger LOG = LoggerFactory.getLogger(GearFitSupport.class);
 
-    private final ByteBuffer packetBuffer = ByteBuffer.allocate(GearFitConstants.BUFFER_SIZE)
-            .order(ByteOrder.LITTLE_ENDIAN);
+    private final GearFitFrameAssembler frameAssembler = new GearFitFrameAssembler();
 
-    /**
-     * The watch may spread a fitness sync over several frames. Chunks are collected here until the
-     * link has been quiet long enough to consider the sync complete.
-     */
-    private final ByteArrayOutputStream fitnessStream = new ByteArrayOutputStream();
+    /** All protocol state lives on the main thread; incoming frames are posted here. */
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable fitnessFlush = this::flushFitness;
+    private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor();
+    private volatile boolean disposed = false;
     private final Runnable batteryRefresh = this::refreshBattery;
+    private final Runnable fetchTimeout = () -> {
+        LOG.warn("Gear Fit did not answer the fitness sync request");
+        finishFetch();
+    };
+    private boolean fetching = false;
 
     private void refreshBattery() {
         send(GearFitProtocol.frame(GearFitConstants.PORT_STATUS_MANAGER,
@@ -106,8 +133,7 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
         handler.postDelayed(batteryRefresh, GearFitConstants.BATTERY_REFRESH_INTERVAL_MILLIS);
     }
 
-    private boolean handshakeDone = false;
-    private boolean fitnessPending = false;
+    private volatile boolean handshakeDone = false;
     private String lastTrack = "";
     private int lastVolume = GearFitConstants.DEFAULT_MEDIA_VOLUME;
     private int activeAlarmNotificationId = GearFitConstants.NO_ACTIVE_ALARM_NOTIFICATION_ID;
@@ -151,58 +177,61 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
 
     @Override
     protected TransactionBuilder initializeDevice(final TransactionBuilder builder) {
-        packetBuffer.clear();
+        frameAssembler.reset();
         handshakeDone = false;
+        // A sync requested before the link was lost will not be answered on this connection.
+        handler.post(() -> {
+            handler.removeCallbacks(fetchTimeout);
+            fetching = false;
+        });
         builder.setDeviceState(GBDevice.State.INITIALIZED);
         return builder;
     }
 
     @Override
     public void dispose() {
-        handler.removeCallbacks(fitnessFlush);
-        handler.removeCallbacks(batteryRefresh);
+        disposed = true;
+        handler.removeCallbacksAndMessages(null);
+        if (fetching && getDevice().isBusy()) {
+            getDevice().unsetBusyTask();
+        }
+        fetching = false;
         stopGpsTracking(false);
+        dbExecutor.shutdown();
         super.dispose();
     }
 
     @Override
     public void onSocketRead(final byte[] data) {
-        packetBuffer.put(data);
-        packetBuffer.flip();
-
-        while (packetBuffer.hasRemaining()) {
-            packetBuffer.mark();
-
-            if (packetBuffer.remaining() < GearFitConstants.FRAME_HEADER_SIZE) {
-                packetBuffer.reset();
-                break;
+        // Runs on the socket read thread. Frames are handled on the main thread, where the GPS
+        // location updates and all other callbacks arrive, so the driver state is single threaded.
+        frameAssembler.feed(data, new GearFitFrameAssembler.Listener() {
+            @Override
+            public void onFrame(final int port, final byte[] payload) {
+                handler.post(() -> {
+                    if (disposed) {
+                        return;
+                    }
+                    try {
+                        handleMessage(port, payload);
+                    } catch (final Exception e) {
+                        LOG.error("Failed to handle Gear Fit message on port {}", port, e);
+                    }
+                });
             }
 
-            final int port = packetBuffer.get() & 0xFF;
-            final int length = packetBuffer.getInt();
-
-            if (length < 0 || length > GearFitConstants.MAX_PAYLOAD_SIZE) {
-                LOG.warn("Invalid Gear Fit payload length {}, dropping buffer", length);
-                packetBuffer.position(packetBuffer.limit());
-                break;
+            @Override
+            public void onInvalidStream() {
+                // The next read would start in the middle of a frame, so reconnect to start
+                // over at a frame boundary.
+                handler.post(() -> {
+                    if (!disposed) {
+                        LOG.warn("Reconnecting to resynchronize the Gear Fit stream");
+                        dropConnection();
+                    }
+                });
             }
-
-            if (packetBuffer.remaining() < length) {
-                packetBuffer.reset();
-                break;
-            }
-
-            final byte[] payload = new byte[length];
-            packetBuffer.get(payload);
-
-            try {
-                handleMessage(port, payload);
-            } catch (final Exception e) {
-                LOG.error("Failed to handle Gear Fit message on port {}", port, e);
-            }
-        }
-
-        packetBuffer.compact();
+        });
     }
 
     private void handleMessage(final int port, final byte[] payload) {
@@ -265,6 +294,7 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
                 new byte[]{GearFitConstants.STATUS_DEVICE_INFO_REQUEST}));
         builder.write(GearFitProtocol.setTime(is24Hour()));
         builder.queue();
+        sendStoredCannedMessages();
         handler.removeCallbacks(batteryRefresh);
         handler.postDelayed(batteryRefresh, GearFitConstants.BATTERY_REFRESH_INTERVAL_MILLIS);
     }
@@ -314,7 +344,6 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
             info.hwVersion = model;
         }
         handleGBDeviceEvent(info);
-        getDevice().setFirmwareVersion(firmware);
     }
 
     private void handleGesture(final byte[] payload) {
@@ -330,7 +359,7 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
 
     private void handleHealth(final byte[] payload) {
         if (isFitnessPayload(payload)) {
-            handleFitnessChunk(payload);
+            handleFitnessSync(payload);
             return;
         }
 
@@ -382,7 +411,8 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
      * {@code 04 000000}, {@code 0A 000000} and a {@code 0xFF} marker.
      */
     private static boolean isFitnessPayload(final byte[] payload) {
-        return payload.length > GearFitConstants.FITNESS_ENVELOPE_SIZE
+        // An envelope without records is an empty sync, which still finishes a requested fetch.
+        return payload.length >= GearFitConstants.FITNESS_ENVELOPE_SIZE
                 && readInt(payload, 0) == GearFitConstants.FITNESS_ENVELOPE_TYPE
                 && payload[GearFitConstants.FITNESS_ENVELOPE_SIZE - 1]
                 == GearFitConstants.FITNESS_ENVELOPE_MARKER;
@@ -548,33 +578,16 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
         }
     }
 
-    private void handleFitnessChunk(final byte[] payload) {
-        synchronized (fitnessStream) {
-            // A new envelope always starts a new sync, anything else continues the current one.
-            if (fitnessPending) {
-                fitnessStream.write(payload, 0, payload.length);
-            } else {
-                fitnessStream.reset();
-                fitnessStream.write(payload, 0, payload.length);
-                fitnessPending = true;
-            }
-        }
-
-        handler.removeCallbacks(fitnessFlush);
-        handler.postDelayed(fitnessFlush, GearFitConstants.FITNESS_SYNC_SETTLE_MILLIS);
-    }
-
-    private void flushFitness() {
-        final byte[] payload;
-        synchronized (fitnessStream) {
-            payload = fitnessStream.toByteArray();
-            fitnessStream.reset();
-            fitnessPending = false;
-        }
-
+    /**
+     * The whole sync arrives as one frame, its length covering every record. Samples and summaries
+     * are built here, on the main thread, and stored on the database executor. The watch only gets
+     * the sync done acknowledgement once everything has been stored.
+     */
+    private void handleFitnessSync(final byte[] payload) {
         final GearFitFitnessParser.Result result = GearFitFitnessParser.parse(payload);
         if (result.isEmpty()) {
             LOG.debug("Fitness payload contained no usable records");
+            finishFetch();
             return;
         }
 
@@ -582,11 +595,64 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
                 result.pedometer.size(), result.heartRate.size(), result.sleepInfo.size(),
                 result.exercises.size());
 
-        persistFitnessData(result, payload);
-        send(GearFitProtocol.syncDone());
+        final List<GearFitActivitySample> samples = buildSamples(result);
+        final List<BaseActivitySummary> summaries = new ArrayList<>();
+        for (final GearFitFitnessParser.ExerciseRecord record : result.exercises) {
+            final ActivityKind kind = exerciseKind(record.type);
+            summaries.add(createSummary(record, kind));
+        }
+
+        dbExecutor.execute(() -> {
+            final boolean success = persistFitnessData(samples, summaries);
+            handler.post(() -> {
+                if (disposed) {
+                    return;
+                }
+                if (success) {
+                    send(GearFitProtocol.syncDone());
+                } else {
+                    LOG.warn("Not acknowledging Gear Fit fitness sync, persisting failed");
+                }
+                finishFetch();
+            });
+        });
     }
 
-    private void persistFitnessData(final GearFitFitnessParser.Result result, final byte[] payload) {
+    /**
+     * Asks the watch for its fitness data, as OpenFit's sync button does. The watch answers
+     * with the same sync it sends when it starts one itself.
+     */
+    @Override
+    public void onFetchRecordedData(final int dataTypes) {
+        if (!getDevice().isInitialized()) {
+            LOG.debug("Not requesting a Gear Fit fitness sync, the watch is not initialized");
+            return;
+        }
+        if (fetching) {
+            LOG.debug("Gear Fit fitness sync already requested");
+            return;
+        }
+        LOG.info("Requesting a Gear Fit fitness sync");
+        fetching = true;
+        getDevice().setBusyTask(R.string.busy_task_fetch_activity_data, getContext());
+        getDevice().sendDeviceUpdateIntent(getContext());
+        handler.postDelayed(fetchTimeout, GearFitConstants.FETCH_TIMEOUT_MILLIS);
+        send(GearFitProtocol.fitnessRequest());
+    }
+
+    private void finishFetch() {
+        handler.removeCallbacks(fetchTimeout);
+        if (!fetching) {
+            return;
+        }
+        fetching = false;
+        if (getDevice().isBusy()) {
+            getDevice().unsetBusyTask();
+            getDevice().sendDeviceUpdateIntent(getContext());
+        }
+    }
+
+    private List<GearFitActivitySample> buildSamples(final GearFitFitnessParser.Result result) {
         final Map<Integer, GearFitActivitySample> samples = new TreeMap<>();
 
         for (final GearFitFitnessParser.PedometerRecord record : result.pedometer) {
@@ -596,24 +662,21 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
             sample.setSteps(steps);
             sample.setRawIntensity(Math.min(100, steps));
             sample.setDistanceCm(Math.round(record.distanceMeters * 100f));
-            sample.setActiveCalories(Math.round(record.calories));
+            // The watch reports kcal, samples store calories.
+            sample.setActiveCalories(Math.round(record.calories * 1000f));
         }
 
         for (final GearFitFitnessParser.HeartRateRecord record : result.heartRate) {
             final GearFitActivitySample sample = getOrCreate(samples, record.timestampMillis);
             sample.setHeartRate(record.heartRate);
-            if (sample.getRawKind() == ActivitySample.NOT_MEASURED) {
-                sample.setRawKind(ActivityKind.UNKNOWN.getCode());
-            }
-            if (sample.getSteps() == ActivitySample.NOT_MEASURED) {
-                sample.setSteps(0);
-            }
         }
 
         for (final GearFitFitnessParser.SleepInfoRecord record : result.sleepInfo) {
             final GearFitActivitySample sample = getOrCreate(samples, record.timestampMillis);
             sample.setRawKind(sleepKind(record.status).getCode());
-            sample.setSteps(0);
+            if (sample.getSteps() == ActivitySample.NOT_MEASURED) {
+                sample.setSteps(0);
+            }
         }
 
         if (result.sleepInfo.isEmpty()) {
@@ -622,25 +685,85 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
             }
         }
 
-        final List<GearFitActivitySample> list = new ArrayList<>(samples.values());
-        final List<BaseActivitySummary> summaries = new ArrayList<>();
+        return new ArrayList<>(samples.values());
+    }
 
-        for (final GearFitFitnessParser.ExerciseRecord record : result.exercises) {
-            final ActivityKind kind = exerciseKind(record.type);
-            summaries.add(createSummary(record, kind, payload));
-        }
-
+    private boolean persistFitnessData(final List<GearFitActivitySample> samples,
+                                       final List<BaseActivitySummary> summaries) {
         try (DBHandler dbHandler = GBApplication.acquireDB()) {
             final DaoSession session = dbHandler.getDaoSession();
-            new GearFitActivitySampleProvider(getDevice(), session)
-                    .persistSamples(list, getContext());
+            mergeWithStoredSamples(session, samples);
+            boolean success = new GearFitActivitySampleProvider(getDevice(), session)
+                    .persistSamples(samples, getContext());
 
-            if (!summaries.isEmpty()) {
-                new BaseActivitySummaryProvider(getDevice(), session)
-                        .persistSamples(summaries, getContext());
+            final List<BaseActivitySummary> newSummaries = withoutStoredSummaries(session, summaries);
+            if (!newSummaries.isEmpty()) {
+                success &= new BaseActivitySummaryProvider(getDevice(), session)
+                        .persistSamples(newSummaries, getContext());
             }
+            return success;
         } catch (final Exception e) {
             LOG.error("Failed to persist Gear Fit fitness data", e);
+            return false;
+        }
+    }
+
+    /**
+     * Summaries have an autoincrement id, so an exercise the watch sends again would be stored
+     * twice. Skip exercises whose start time is already stored for this device.
+     */
+    private List<BaseActivitySummary> withoutStoredSummaries(final DaoSession session,
+                                                             final List<BaseActivitySummary> summaries) {
+        final Device device = DBHelper.findDevice(getDevice(), session);
+        if (device == null || summaries.isEmpty()) {
+            return summaries;
+        }
+        final List<BaseActivitySummary> result = new ArrayList<>();
+        for (final BaseActivitySummary summary : summaries) {
+            final long stored = session.getBaseActivitySummaryDao().queryBuilder()
+                    .where(BaseActivitySummaryDao.Properties.DeviceId.eq(device.getId()),
+                            BaseActivitySummaryDao.Properties.StartTime.eq(summary.getStartTime()))
+                    .count();
+            if (stored == 0) {
+                result.add(summary);
+            } else {
+                LOG.debug("Gear Fit exercise at {} is already stored", summary.getStartTime());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Records for a minute that is already stored only carry part of its values, so fill in the
+     * rest from the stored sample instead of replacing it.
+     */
+    private void mergeWithStoredSamples(final DaoSession session,
+                                        final List<GearFitActivitySample> samples) {
+        if (samples.isEmpty()) {
+            return;
+        }
+        final Device device = DBHelper.findDevice(getDevice(), session);
+        if (device != null) {
+            final int start = samples.get(0).getTimestamp();
+            final int end = samples.get(samples.size() - 1).getTimestamp();
+            final List<GearFitActivitySample> stored = session.getGearFitActivitySampleDao()
+                    .queryBuilder()
+                    .where(GearFitActivitySampleDao.Properties.DeviceId.eq(device.getId()),
+                            GearFitActivitySampleDao.Properties.Timestamp.between(start, end))
+                    .list();
+            final Map<Integer, GearFitActivitySample> storedByTimestamp = new HashMap<>();
+            for (final GearFitActivitySample sample : stored) {
+                storedByTimestamp.put(sample.getTimestamp(), sample);
+            }
+            for (final GearFitActivitySample sample : samples) {
+                final GearFitActivitySample existing = storedByTimestamp.get(sample.getTimestamp());
+                if (existing != null) {
+                    GearFitSampleMerger.merge(sample, existing);
+                }
+            }
+        }
+        for (final GearFitActivitySample sample : samples) {
+            GearFitSampleMerger.applyDefaults(sample);
         }
     }
 
@@ -674,19 +797,36 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
              timestamp += GearFitConstants.SLEEP_SAMPLE_INTERVAL_MILLIS) {
             final GearFitActivitySample sample = getOrCreate(samples, timestamp);
             sample.setRawKind(ActivityKind.LIGHT_SLEEP.getCode());
-            sample.setSteps(0);
+            if (sample.getSteps() == ActivitySample.NOT_MEASURED) {
+                sample.setSteps(0);
+            }
         }
     }
 
     private BaseActivitySummary createSummary(final GearFitFitnessParser.ExerciseRecord record,
-                                              final ActivityKind kind, final byte[] payload) {
+                                              final ActivityKind kind) {
         final BaseActivitySummary summary = new BaseActivitySummary();
         summary.setName(getContext().getString(kind.getLabel()));
         summary.setStartTime(new Date(record.timestampMillis));
         summary.setEndTime(new Date(record.timestampMillis
                 + TimeUnit.SECONDS.toMillis(record.durationSeconds)));
         summary.setActivityKind(kind.getCode());
-        summary.setRawSummaryData(payload);
+
+        final ActivitySummaryData data = new ActivitySummaryData();
+        data.add(ACTIVE_SECONDS, record.durationSeconds, UNIT_SECONDS);
+        data.add(DISTANCE_METERS, record.distanceMeters, UNIT_METERS);
+        data.add(CALORIES_BURNT, record.calories, UNIT_KCAL);
+        data.add(HR_AVG, record.averageHeartRate, UNIT_BPM);
+        data.add(HR_MAX, record.maxHeartRate, UNIT_BPM);
+        data.add(SPEED_AVG, record.averageSpeed, UNIT_METERS_PER_SECOND);
+        data.add(SPEED_MAX, record.maxSpeed, UNIT_METERS_PER_SECOND);
+        if (record.maxAltitude != record.minAltitude) {
+            data.add(ALTITUDE_MAX, record.maxAltitude, UNIT_METERS);
+            data.add(ALTITUDE_MIN, record.minAltitude, UNIT_METERS);
+        }
+        data.add(ASCENT_DISTANCE, record.inclineDistance, UNIT_METERS);
+        data.add(DESCENT_DISTANCE, record.declineDistance, UNIT_METERS);
+        summary.setSummaryData(data.toString());
         final GpsTrack gpsTrack = findGpsTrack(record.timestampMillis);
         if (gpsTrack != null) {
             summary.setGpxTrack(gpsTrack.path);
@@ -812,7 +952,10 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
         }
         if (payload[1] == GearFitConstants.CALL_REJECT_WITH_MESSAGE && payload.length >= 6) {
             final int index = readInt(payload, 2);
-            if (index >= 0 && index < rejectedCallReplies.length && activeCallNumber != null) {
+            if (index < 0 || index >= rejectedCallReplies.length) {
+                LOG.warn("Gear Fit rejected the call with reply {}, but only {} replies are known",
+                        index, rejectedCallReplies.length);
+            } else if (activeCallNumber != null) {
                 final GBDeviceEventNotificationControl reply = new GBDeviceEventNotificationControl();
                 reply.handle = -1;
                 reply.phoneNumber = activeCallNumber;
@@ -1050,7 +1193,6 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
     public void onSetCallState(final CallSpec callSpec) {
         switch (callSpec.getCommand()) {
             case CallSpec.CALL_INCOMING:
-            case CallSpec.CALL_START:
                 activeCallNumber = callSpec.getNumber();
                 send(GearFitProtocol.incomingCall(
                         TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis()),
@@ -1058,6 +1200,10 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
                         firstNonEmpty(callSpec.getNumber()),
                         System.currentTimeMillis()));
                 break;
+            case CallSpec.CALL_ACCEPT:
+            case CallSpec.CALL_START:
+                // The watch has no in-call screen; once the call is picked up, clear the ringing
+                // screen, as OpenFit does when the phone goes off hook.
             case CallSpec.CALL_END:
             case CallSpec.CALL_REJECT:
                 activeCallNumber = null;
@@ -1079,12 +1225,43 @@ public class GearFitSupport extends AbstractBTBRDeviceSupport {
         final int count = Math.min(messages.length, GearFitConstants.MAX_CANNED_REPLY_MESSAGES);
         if (spec.getType() == CannedMessagesSpec.TYPE_REJECTEDCALLS) {
             rejectedCallReplies = copyMessages(messages, count);
-            sendCannedMessages(GearFitConstants.PORT_CALL, 4, rejectedCallReplies);
+            sendCannedMessages(GearFitConstants.PORT_CALL, GearFitConstants.CALL_REJECT_MESSAGES,
+                    rejectedCallReplies);
         } else if (spec.getType() == CannedMessagesSpec.TYPE_GENERIC) {
             genericReplies = copyMessages(messages, count);
             sendCannedMessages(GearFitConstants.PORT_NOTIFICATION,
                     GearFitConstants.NOTIFICATION_QUICK_REPLY_MESSAGE, genericReplies);
         }
+    }
+
+    /**
+     * Sends the replies stored in the device settings, as OpenFit does on every connection,
+     * so that the indexes the watch reports match the replies known here. When none are
+     * stored, the watch keeps the ones it has.
+     */
+    private void sendStoredCannedMessages() {
+        rejectedCallReplies = readCannedMessages("canned_message_dismisscall_");
+        if (rejectedCallReplies.length > 0) {
+            sendCannedMessages(GearFitConstants.PORT_CALL, GearFitConstants.CALL_REJECT_MESSAGES,
+                    rejectedCallReplies);
+        }
+        genericReplies = readCannedMessages("canned_reply_");
+        if (genericReplies.length > 0) {
+            sendCannedMessages(GearFitConstants.PORT_NOTIFICATION,
+                    GearFitConstants.NOTIFICATION_QUICK_REPLY_MESSAGE, genericReplies);
+        }
+    }
+
+    private String[] readCannedMessages(final String prefix) {
+        final SharedPreferences prefs = GBApplication.getDeviceSpecificSharedPrefs(getDevice().getAddress());
+        final List<String> messages = new ArrayList<>();
+        for (int i = 1; i <= GearFitConstants.MAX_CANNED_REPLY_MESSAGES; i++) {
+            final String message = prefs.getString(prefix + i, null);
+            if (message != null && !message.isEmpty()) {
+                messages.add(message);
+            }
+        }
+        return messages.toArray(new String[0]);
     }
 
     private static String[] copyMessages(final String[] messages, final int count) {
