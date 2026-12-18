@@ -6420,6 +6420,19 @@ The result is the average of all the measurements.</string>
     <string name="sinilink_prompt_tone">Prompt tone</string>
     <string name="required">Required</string>
     <string name="service_sso_login_failed">SSO login failed</string>
+    <string name="service_sso_error_failed">The identity provider could not sign you in</string>
+    <string name="service_sso_error_email_missing">The identity provider did not share an email address</string>
+    <string name="service_sso_error_email_unverified">The identity provider has not verified your email address</string>
+    <string name="service_sso_error_auto_create_disabled">No account matches, and the server does not create accounts through single sign-on</string>
+    <string name="service_sso_error_link_by_email_disabled">An account with this email exists, but the server does not link it through single sign-on</string>
+    <string name="service_sso_error_approval_pending">Your account is waiting for an administrator to approve it</string>
+    <string name="service_sso_error_account_disabled">Your account is disabled</string>
+    <string name="service_sso_not_completed">Single sign-on did not finish. It has to be started from the server\'s own address, over HTTPS.</string>
+    <string name="endurain_mfa_enrolment_required">Your Endurain account has to set up two-step verification in the web app first</string>
+    <string name="service_sso_redirect_not_allowed_title">Single sign-on not allowed</string>
+    <string name="service_sso_redirect_not_allowed">The server does not let single sign-on return to Gadgetbridge. Ask its administrator to add %1$s to ALLOWED_REDIRECT_URIS.</string>
+    <string name="service_password_change_required_title">Password change required</string>
+    <string name="service_password_change_required">Your account has to choose a new password before it can sign in. Change it on the Endurain web interface, then sign in again here.</string>
     <string name="service_no_sso_providers_available">No SSO providers available</string>
     <string name="service_failed_to_open_browser">Failed to open browser: %1$s</string>
     <string name="service_sso_login_successful">SSO login successful</string>
@@ -6441,6 +6454,7 @@ The result is the average of all the measurements.</string>
     <string name="service_logged_out_unconfirmed">Logged out on this phone, but %1$s did not confirm the end of the session</string>
     <string name="endurain_failed_to_open_browser">Failed to open browser: %1$s</string>
     <string name="endurain_failed_to_connect_to_server">Failed to connect to server</string>
+    <string name="endurain_server_upgrading">The Endurain server is finishing an update and is not available yet. Try again in a few minutes</string>
     <string name="prefs_online_fitness_trackers_title">Online fitness trackers</string>
     <string name="prefs_online_fitness_trackers_summary">Configure how to reach and use online fitness trackers</string>
     <string name="warning_network_required_title">Network required</string>
@@ -6498,6 +6512,7 @@ The result is the average of all the measurements.</string>
     <string name="auto_upload_failed_endurain">Endurain upload failed: %1$s</string>
     <string name="auto_upload_failed_wanderer">Wanderer upload failed: %1$s</string>
     <string name="auto_upload_endurain_remote_edited">The workout changed, but the activity on Endurain was edited there and was left untouched</string>
+    <string name="auto_upload_endurain_remote_merged">The workout changed, but the activity on Endurain also holds data from another source and was left untouched</string>
     <string name="workout_upload_status_title">Upload status</string>
     <string name="workout_upload_status_uploaded">Uploaded</string>
     <string name="workout_upload_status_partial">Partly uploaded</string>

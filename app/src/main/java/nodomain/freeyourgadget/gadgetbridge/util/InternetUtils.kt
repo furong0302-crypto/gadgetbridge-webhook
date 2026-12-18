@@ -50,7 +50,14 @@ import javax.net.ssl.X509TrustManager
  * Result of an HTTP request whose body is read as text. [statusCode] and [body] are both null
  * when the request never reached the server.
  */
-data class StringResponse(val statusCode: Int?, val body: String?)
+data class StringResponse(
+    val statusCode: Int?,
+    val body: String?,
+    val headers: Map<String, String> = emptyMap()
+) {
+    /** The response header [name], looked up regardless of letter case, or null. */
+    fun header(name: String): String? = headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
+}
 
 class InternetUtils {
 
@@ -131,7 +138,7 @@ class InternetUtils {
 
             // Convert response InputStream to String
             val text = response.data.bufferedReader().use { it.readText() }
-            return StringResponse(response.statusCode, text)
+            return StringResponse(response.statusCode, text, response.responseHeaders ?: emptyMap())
         }
 
         @JvmOverloads
@@ -228,12 +235,14 @@ class InternetUtils {
             allowInsecure: Boolean = false,
             fileFieldName: String = "file",
             formFields: Map<String, String> = emptyMap(),
+            onHeaders: (headers: Map<String, String>) -> Unit = {},
             onComplete: (success: Boolean, statusCode: Int?, response: String?, reason: String?) -> Unit
         ) {
             var success = false
             var statusCode: Int? = null
             var responseText: String? = null
             var reason: String? = null
+            var responseHeaders: Map<String, String> = emptyMap()
 
             try {
                 if (!file.exists() || !file.canRead()) {
@@ -273,6 +282,7 @@ class InternetUtils {
 
                     statusCode = response?.statusCode
                     responseText = response?.data?.bufferedReader()?.use { it.readText() }
+                    responseHeaders = response?.responseHeaders ?: emptyMap()
                     success = response != null
                     if (!success) {
                         reason = networkFailureReason(null)
@@ -283,6 +293,7 @@ class InternetUtils {
                 reason = networkFailureReason(e)
             }
 
+            onHeaders(responseHeaders)
             onComplete(success, statusCode, responseText, reason)
         }
 

@@ -21,6 +21,7 @@ import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.R
+import nodomain.freeyourgadget.gadgetbridge.externalservices.endurain.EndurainApiClient
 import nodomain.freeyourgadget.gadgetbridge.externalservices.endurain.EndurainTokenManager
 import nodomain.freeyourgadget.gadgetbridge.externalservices.wanderer.WandererTokenManager
 import nodomain.freeyourgadget.gadgetbridge.entities.BaseActivitySummary
@@ -42,13 +43,26 @@ enum class WorkoutPayloadFormat { FIT, GPX }
 data class TrackUpdateResult(
     val success: Boolean,
     val newRemoteActivityId: String? = null,
-    val newPhotoMediaId: Int? = null,
+    val newPhotoMediaId: String? = null,
     val refusal: String? = null,
-    val unsupported: Boolean = false
+    val unsupported: Boolean = false,
+    /** False when a re-created activity did not take its name and type, which are set again then. */
+    val metadataApplied: Boolean = true
 )
 
 /** Whether a service still holds an activity it was given. [FAILED] means it could not be asked. */
 enum class RemoteLookup { PRESENT, GONE, FAILED }
+
+/**
+ * Where the activity an outdated remote id named went (see [WorkoutUploadTarget.relocate]):
+ * [Moved] to [Moved.remoteActivityId], with the header photo now [Moved.photoMediaId] (null when
+ * that cannot be told), or [Gone]. [Failed] means the service could not be asked.
+ */
+sealed interface RemoteRelocation {
+    data class Moved(val remoteActivityId: String, val photoMediaId: String?) : RemoteRelocation
+    object Gone : RemoteRelocation
+    object Failed : RemoteRelocation
+}
 
 /**
  * One online fitness tracker, described by what it accepts and by what it can still change on an
@@ -138,7 +152,7 @@ interface WorkoutUploadTarget {
         context: Context,
         remoteActivityId: String,
         photoFile: File?,
-        previousMediaId: Int?
+        previousMediaId: String?
     ): WorkoutUploader.PhotoSyncResult?
 
     /**
@@ -146,6 +160,19 @@ interface WorkoutUploadTarget {
      * user deleted it there. Null when the service offers no way to tell. Blocking.
      */
     fun lookupRemote(context: Context, remoteActivityId: String): RemoteLookup?
+
+    /**
+     * Whether [remoteActivityId] can no longer name anything on the service, which is known
+     * without asking about the activity itself; such a workout is uploaded again. Blocking.
+     */
+    fun isRemoteIdOutdated(context: Context, remoteActivityId: String): Boolean = false
+
+    /**
+     * Finds the activity [row] recorded for [summary] under an id that [isRemoteIdOutdated], so
+     * the workout is carried over to it rather than uploaded as a second copy. Blocking.
+     */
+    fun relocate(context: Context, summary: BaseActivitySummary, row: WorkoutUpload): RemoteRelocation =
+        RemoteRelocation.Gone
 }
 
 /** Every supported upload target. */
@@ -187,6 +214,9 @@ object EndurainUploadTarget : WorkoutUploadTarget {
 
     override fun activityUrl(context: Context, remoteActivityId: String): String? {
         val server = serverUrl() ?: return null
+        // An id from before 0.21 names nothing on the upgraded server: no link until the next sync
+        // finds the activity again. Answered from the version already known, without a request.
+        if (EndurainApiClient.isOutdatedIdOnKnownServer(server, remoteActivityId) == true) return null
         return "${server.trimEnd('/')}/activity/$remoteActivityId"
     }
 
@@ -226,7 +256,8 @@ object EndurainUploadTarget : WorkoutUploadTarget {
             return TrackUpdateResult(
                 success = true,
                 newRemoteActivityId = result.remoteActivityId,
-                newPhotoMediaId = result.photoMediaId
+                newPhotoMediaId = result.photoMediaId,
+                metadataApplied = result.metadataApplied
             )
         }
         return TrackUpdateResult(
@@ -234,6 +265,9 @@ object EndurainUploadTarget : WorkoutUploadTarget {
             refusal = when (refusal) {
                 WorkoutUploader.RecreateRefusal.REMOTE_EDITED ->
                     context.getString(R.string.auto_upload_endurain_remote_edited)
+
+                WorkoutUploader.RecreateRefusal.REMOTE_MERGED ->
+                    context.getString(R.string.auto_upload_endurain_remote_merged)
 
                 else -> null
             }
@@ -244,11 +278,17 @@ object EndurainUploadTarget : WorkoutUploadTarget {
         context: Context,
         remoteActivityId: String,
         photoFile: File?,
-        previousMediaId: Int?
+        previousMediaId: String?
     ) = WorkoutUploader.syncEndurainPhotoBlocking(context, remoteActivityId, photoFile, previousMediaId)
 
     override fun lookupRemote(context: Context, remoteActivityId: String) =
         WorkoutUploader.lookupEndurainActivityBlocking(context, remoteActivityId)
+
+    override fun isRemoteIdOutdated(context: Context, remoteActivityId: String) =
+        WorkoutUploader.isEndurainIdOutdatedBlocking(context, remoteActivityId)
+
+    override fun relocate(context: Context, summary: BaseActivitySummary, row: WorkoutUpload) =
+        WorkoutUploader.relocateEndurainActivityBlocking(context, summary, row)
 }
 
 object WandererUploadTarget : WorkoutUploadTarget {
@@ -314,7 +354,7 @@ object WandererUploadTarget : WorkoutUploadTarget {
         context: Context,
         remoteActivityId: String,
         photoFile: File?,
-        previousMediaId: Int?
+        previousMediaId: String?
     ): WorkoutUploader.PhotoSyncResult? = null
 
     override fun lookupRemote(context: Context, remoteActivityId: String) =
