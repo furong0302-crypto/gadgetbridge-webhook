@@ -421,7 +421,9 @@
     <string name="portuguese">Portekizce</string>
     <string name="pref_auto_fetch">Etkinlik verilerini otomatik getir</string>
     <string name="pref_auto_fetch_limit_fetches">Getirmeler arasındaki asgari süre</string>
-    <string name="pref_auto_fetch_limit_fetches_summary">Her %d dakikada bir getirir</string>
+    <plurals name="pref_auto_fetch_limit_fetches_summary">
+        <item quantity="other">Her %d dakikada bir getirir</item>
+    </plurals>
     <string name="pref_auto_fetch_summary">Getirme, ekran kilidi açıldığında gerçekleşir. Yalnızca bir kilit mekanizması ayarlanmışsa çalışır!</string>
     <string name="pref_blacklist_calendars">Kara Liste Takvimleri</string>
     <string name="pref_button_action_disabled">Engellenmiş</string>
@@ -482,7 +484,9 @@
     <string name="pref_screen_vibration_profile">Titreşim profili</string>
     <string name="pref_summary_allow_high_mtu">Aktarım hızını artırır, ancak bazı Android aygıtlarda çalışmayabilir.</string>
     <string name="pref_summary_authkey">Kimlik doğrulama anahtarını, bağlanmak istediğiniz tüm Android aygıtlarınızda ortak bir anahtar olarak değiştirin. Tüm aygıtlar için önceki öntanımlı anahtar: 0123456789@ABCDE</string>
-    <string name="pref_summary_auto_export_interval">Her %d saatte bir dışa aktar</string>
+    <plurals name="pref_summary_auto_export_interval">
+        <item quantity="other">Her %d saatte bir dışa aktar</item>
+    </plurals>
     <string name="pref_summary_autoremove_notifications">Telefondan kapatıldığında bildirimler aygıttan otomatik olarak kaldırılır</string>
     <string name="pref_summary_contextual_arabic">Arapça içeriği desteklemek için bunu etkinleştirin</string>
     <string name="pref_summary_custom_deviceicon">Bağlandığında Gadgetbridge simgesi yerine aygıta özel bir Android bildirim simgesi göster</string>
@@ -1172,7 +1176,9 @@
     <string name="button_watchface_select_image">Arka plan görüntüsünü değiştir</string>
     <string name="button_watchface_edit_name">Adı düzenle</string>
     <string name="gpx_receiver_overwrite_some_files">Bazı dosya(lar) zaten var. Üzerine yazılsın mı\?</string>
-    <string name="gpx_receiver_files_received">Alınan GPX dosya(lar)ı:</string>
+    <plurals name="gpx_receiver_files_received">
+        <item quantity="other">Alınan GPX dosya(lar)ı: %1$d</item>
+    </plurals>
     <string name="gpx_receiver_activity_title">GPX Alıcı Gadgetbridge</string>
     <string name="activity_summary_detail_editing_gpx_track">Bağlantılı GPX izlemesini düzenleme</string>
     <string name="activity_summary_detail_clear_gpx_track">GPX izlemesini temizle</string>
@@ -1538,7 +1544,9 @@
     <string name="pref_workout_send_gps_summary">Egzersiz sırasında geçerli GPS konumunu bilekliğe gönder</string>
     <string name="notification_channel_gps">GPS izleme</string>
     <string name="notification_gps_title">Gadgetbridge GPS</string>
-    <string name="notification_gps_text">GPS konumu %1$d aygıta gönderiliyor</string>
+    <plurals name="notification_gps_text">
+        <item quantity="other">GPS konumu %1$d aygıta gönderiliyor</item>
+    </plurals>
     <string name="pref_device_action_phone_gps_location_listener_stop">GPS Konumu Dinleyiciyi Durdur</string>
     <string name="pref_workout_send_gps_title">Egzersiz sırasında GPS gönder</string>
     <string name="permission_notification_listener">%1$s, telefonunuzun ekranı kapalıyken saatinizde görüntülemek için Bildirimlere erişmeye ihtiyaç duyuyor. \n \nLütfen önce \"%2$s\" sonra \"%1$s\" düğmesine dokunun ve \"Bildirim Erişimine İzin Ver\" seçeneğini etkinleştirin, ardından %1$s\'e dönmek için \"Geri\" düğmesine dokunun.</string>
@@ -1551,7 +1559,9 @@
     <string name="pref_summary_banglejs_webview_url">Özel bir uygulama yükleyicisi istiyorsanız https://…/android.html URL\'nizi buraya koyun. Aksi takdirde https://banglejs.com/apps için boş bırakın</string>
     <string name="permission_location">%1$s ekranınız kapalıyken bile saatinize bağlı kalmasını sağlamak için arka planda konumunuza erişmeye ihtiyaç duyuyor.\n\nLütfen bir sonraki ekranda \"%2$s\" seçeneğine tıklayın ve %1$s ekranına geri dönmek için \"Geri\"ye basın.</string>
     <string name="info_no_devices_connected">Bağlı aygıt yok</string>
-    <string name="info_connected_count">%d aygıt bağlı</string>
+    <plurals name="info_connected_count">
+        <item quantity="other">%d aygıt bağlı</item>
+    </plurals>
     <string name="estonian">Estonca</string>
     <string name="lithuanian">Litvanyaca</string>
     <string name="persian">Farsça</string>
@@ -1751,9 +1761,13 @@
     <string name="supercars_turbo_speed_label">Turbo Hız</string>
     <string name="supercars_lights_label">Işıklar</string>
     <string name="abstract_chart_fragment_kind_rem_sleep">REM uykusu</string>
-    <string name="sports_activity_confirm_delete_title">%d etkinliği sil</string>
+    <plurals name="sports_activity_confirm_delete_title">
+        <item quantity="other">%d etkinliği sil</item>
+    </plurals>
     <string name="pref_header_authentication">Kimlik doğrulama</string>
-    <string name="sports_activity_confirm_delete_description">%d etkinliği silmek istediğinizden emin misiniz\?</string>
+    <plurals name="sports_activity_confirm_delete_description">
+        <item quantity="other">%d etkinliği silmek istediğinizden emin misiniz\?</item>
+    </plurals>
     <string name="supercars_lights_blinking_label">Yanıp Sönme</string>
     <string name="hrZoneWarmUp">Isınma</string>
     <string name="TrainingEffect">Antrenman Etkisi</string>
@@ -2370,7 +2384,9 @@
     <string name="uploadwatchfaceoperation_failed">Saat arayüzü kurulumu başarısız</string>
     <string name="pref_force_connection_type_title">Bağlantı türünü zorla</string>
     <string name="loyalty_cards_sync_title">Sadakat Kartlarını Eşzamanla</string>
-    <string name="loyalty_cards_syncing">%d sadakat kartı aygıta eşzamanlanıyor</string>
+    <plurals name="loyalty_cards_syncing">
+        <item quantity="other">%d sadakat kartı aygıta eşzamanlanıyor</item>
+    </plurals>
     <string name="pref_activity_full_sync_trigger_summary">Tüm etkinlik verilerinin tam eşzamanlamasını tetikle</string>
     <string name="pref_activity_full_sync_trigger_title">Tam eşzamanlama</string>
     <string name="info_menu_structure_set">GB cinsinden menü yapısı JSON kümesi</string>
@@ -2533,8 +2549,10 @@
     <string name="error_scan_failed">Tarama başarısız: %d</string>
     <string name="scan_not_scanning">Taranmıyor</string>
     <string name="scan_scanning_all_devices">Tüm aygıtlar taranıyor</string>
-    <string name="scan_scanning_single_device">1 aygıt taranıyor</string>
-    <string name="scan_scanning_multiple_devices">%d aygıt taranıyor</string>
+    <plurals name="scan_scanning_devices">
+        <item quantity="one">1 aygıt taranıyor</item>
+        <item quantity="other">%d aygıt taranıyor</item>
+    </plurals>
     <string name="notification_channel_scan_service_name">Tarama hizmeti</string>
     <string name="pref_wide_area_tap_summary">Yanaklar ve kulaklar arasındaki dokunuşları tanı</string>
     <string name="pref_wide_area_tap_title">Geniş alan dokunuşu</string>
@@ -3038,7 +3056,9 @@
     <string name="backup_restore_do_not_exit">%s Lütfen işlem bitene kadar bu ekranı açık tutun.</string>
     <string name="backup_restore_importing_loading">Dosya yükleniyor…</string>
     <string name="backup_restore_importing_validating">Dosya doğrulanıyor…</string>
-    <string name="backup_restore_warning_files">%1$d dosya geri yüklenemedi: \n%2$s</string>
+    <plurals name="backup_restore_warning_files">
+        <item quantity="other">%1$d dosya geri yüklenemedi: \n%2$s</item>
+    </plurals>
     <string name="backup_restore_restart_title">Yeniden başlat</string>
     <string name="activity_db_management_backup_restore_label">Yedekle ve Geri Yükle</string>
     <string name="activity_db_management_export_to_zip">Zip olarak dışa aktar</string>
@@ -3085,7 +3105,9 @@
     <string name="pref_dashboard_widget_today_yesterday_data_title">Dünkü veriler</string>
     <string name="pref_dashboard_widget_today_time_indicator_title">Geçerli zaman göstergesi</string>
     <string name="pref_dashboard_widget_today_time_indicator_summary">Dün ve bugüne ait verileri görsel olarak ayırmak için geçerli zamanda bir gösterge göster</string>
-    <string name="pref_summary_calendar_lookahead">%1s güne kadar takvim etkinliklerini eşzamanla</string>
+    <plurals name="pref_summary_calendar_lookahead">
+        <item quantity="other">%1s güne kadar takvim etkinliklerini eşzamanla</item>
+    </plurals>
     <string name="pref_title_calendar_lookahead">Gelecek gün sayısı</string>
     <string name="hrZoneEasy">Kolay</string>
     <string name="hrZoneThreshold">Eşik</string>
@@ -3262,7 +3284,9 @@
     <string name="permission_process_outgoing_calls_summary">Giden bir çağrının numarasını cihazda görüntülemek için okur</string>
     <string name="redmi_buds_5_pro_equalizer_band_250">250 Hz</string>
     <string name="music_add_to_playlist">Çalma listesine ekle</string>
-    <string name="music_delete_multiple_confirm_description">\"%1$d\" şarkılarını silmek istediğinizden emin misiniz?</string>
+    <plurals name="music_delete_multiple_confirm_description">
+        <item quantity="other">\"%1$d\" şarkılarını silmek istediğinizden emin misiniz?</item>
+    </plurals>
     <string name="permission_call_phone_title">Telefonu ara</string>
     <string name="activity_type_upper_body">Üst vücut</string>
     <string name="activity_type_lower_body">Alt vücut</string>
@@ -3620,7 +3644,9 @@
     <string name="notifications_app_icon_upload_to_device">Aygıta yükle</string>
     <string name="notifications_app_icon_nothing_selected">Yüklemek için en az bir uygulama seçin</string>
     <string name="notifications_app_icon_uploading">Simgeler arka planda yüklenecektir. Bu işlemi kapatabilirsiniz</string>
-    <string name="notifications_app_icon_uploading_confirm_description">%1$d uygulama simgesini yüklemek istediğinizden emin misiniz?</string>
+    <plurals name="notifications_app_icon_uploading_confirm_description">
+        <item quantity="other">%1$d uygulama simgesini yüklemek istediğinizden emin misiniz?</item>
+    </plurals>
     <string name="notifications_app_icon_uploading_limit_reached">Uygulama simgelerini yükleme sınırı aşıldı.</string>
     <string name="notifications_app_icon_upload">Bildirim Uygulama Simgesi Yükle</string>
     <string name="notifications_app_icon_info">Uygulamaları seçin ve Aygıta yükleye basın. Daha önce yüklenen simgeler değiştirilebilir. Geçerli aygıt sınırlamaları bilinmiyor.</string>
@@ -3905,4 +3931,94 @@
     <string name="navigation_destination_reached">Hedefe ulaşıldı</string>
     <string name="navigation_eta">Varış: %1$s</string>
     <string name="navigation_distance_left">%1$s kaldı</string>
+    <string name="appmanager_watchface_active">Aktif</string>
+    <string name="pref_header_device_card">Cihaz kartı</string>
+    <string name="pref_device_card_items_title">Kart ögeleri</string>
+    <string name="pref_device_card_items_summary">Cihaz kartındaki ögeleri özelleştir</string>
+    <string name="pref_device_card_show_quick_controls_title">Hızlı kontrolleri göster</string>
+    <string name="pref_device_card_quick_controls_title">Hızlı kontroller</string>
+    <string name="pref_device_card_quick_controls_summary">Cihaz kartındaki hızlı kontrolleri özelleştir</string>
+    <string name="device_card_add_item">Öge ekle</string>
+    <string name="device_card_more_summary">Bunun altındaki ögeler bir açılır pencerede görüntülenir</string>
+    <string name="device_card_items_reset_confirmation">Cihaz kartındaki ögelerin sırasını sıfırlayıp, kaldırılan ögeleri geri yüklemek ister misiniz?</string>
+    <string name="device_card_quick_controls_reset_confirmation">Hızlı kontrollerin sırasını sıfırlayıp, kaldırılan hızlı denetimleri geri yüklemek ister misiniz?</string>
+    <string name="pref_title_general_prefs_key_sort_by_last_connected_ts">Son bağlantı tarihine göre sırala</string>
+    <string name="pref_summary_general_prefs_key_sort_by_last_connected_ts">Bağlantısı kesilmiş cihazları alfabetik sırayla değil, en son ne zaman bağlandıklarına göre sıralayın</string>
+    <string name="pref_title_allow_unsupported_devices">Desteklenmeyen cihazlara izin ver</string>
+    <string name="pref_summary_navigation_allow_unsupported_devices">Navigasyonu desteklemeyen cihazlara navigasyon talimatlarını bildirim olarak gönder</string>
+    <string name="pref_title_navigation_right_hand_driving">Sağdan trafik</string>
+    <string name="pref_description_navigation_right_hand_driving">Döner kavşaklarda hangi navigasyon simgesinin gösterileceğini belirler.</string>
+    <string name="pref_title_navigation_symbols">Okları göster</string>
+    <string name="pref_description_navigation_symbols">Bildirim başlığına bir sonraki manevra için bir ünikod ok simgesi ekleyin. Gadget bunun yerine boş kutular gösteriyorsa bu özelliği devre dışı bırakın.</string>
+    <string name="pref_title_navigation_continuous_updates">Sürekli güncellemeler gönder</string>
+    <string name="pref_header_devices_screen">Cihazlar ekranı</string>
+    <string name="map_theme_dark_low_contrast">Karanlık (düşük kontrast)</string>
+    <string name="map_theme_custom">Özel…</string>
+    <string name="map_theme_dark_title">Karanlık modda tema</string>
+    <string name="map_theme_custom_file_title">Özel tema dosyası</string>
+    <string name="map_theme_custom_file_summary">Yukarıdaki tema “Özel” olarak ayarlandığında kullanılan, render teması ve simgelerini içeren Zip arşivi</string>
+    <string name="map_theme_custom_file_invalid">Geçerli bir MapsForge görüntüleme teması değil: %1$s</string>
+    <string name="pref_title_accent_color">Vurgu rengi</string>
+    <string name="pref_summary_accent_color">Butonların, sekmelerin ve çiplerin rengi</string>
+    <string name="pref_accent_color_dynamic_disabled_summary">Dinamik renkler kullanılırken bu özellik kullanılamaz</string>
+    <string name="accent_color_red">Kırmızı</string>
+    <string name="accent_color_coral">Mercan</string>
+    <string name="accent_color_orange">Turuncu</string>
+    <string name="accent_color_amber">Kehribar</string>
+    <string name="accent_color_lime">Kireç</string>
+    <string name="accent_color_green">Yeşil</string>
+    <string name="accent_color_teal">Turkuaz</string>
+    <string name="accent_color_cyan">Camgöbeği mavisi</string>
+    <string name="accent_color_blue">Mavi</string>
+    <string name="accent_color_indigo">İndigo</string>
+    <string name="accent_color_violet">Menekşe</string>
+    <string name="accent_color_pink">Pembe</string>
+    <string name="accent_color_white">Beyaz</string>
+    <string name="pref_title_contrasting_surfaces">Zıt yüzeyler</string>
+    <string name="pref_summary_contrasting_surfaces">Çubuklara ve karolara arka plandan ayrı, kendilerine özgü bir gölge verin</string>
+    <string name="pref_title_notifications_ignore_other_users">Diğer kullanıcı profillerini görmezden gel</string>
+    <string name="pref_summary_notifications_ignore_other_users">Diğer kullanıcı profillerinden saatle ilgili bildirimler gönderme</string>
+    <string name="pref_title_notification_calls_ignore_application_list">Çağrılar uygulama listesini yok sayar</string>
+    <string name="pref_summary_notification_calls_ignore_application_list">Uygulama listesinde izin verilmeyen uygulamalardan gelen aramaları yönlendirin. Bunun için “VoIP uygulama aramalarını etkinleştir” seçeneğinin seçili olması gerekir.</string>
+    <string name="url_stable">Kararlı</string>
+    <string name="url_development">Geliştirme</string>
+    <string name="when_connected">Bağlandığında</string>
+    <string name="authentication_settings">Kimlik doğrulama ayarları</string>
+    <string name="pref_casio_interval_timer_title">Aralıklı zamanlayıcı</string>
+    <string name="casio_interval_timer_add">Zamanlayıcı ekle</string>
+    <string name="casio_interval_timer_empty">Henüz aralık zamanlayıcısı yok. Bir tane eklemek için + simgesine dokunun.</string>
+    <string name="casio_interval_timer_limit_reached">En fazla 50 zamanlayıcıya ulaşıldı</string>
+    <string name="casio_interval_timer_active">Saat üzerinde aktif</string>
+    <string name="casio_interval_timer_slot">Adım %1$d</string>
+    <string name="casio_interval_timer_skip">Atla</string>
+    <string name="casio_interval_timer_repeat">Otomatik tekrar</string>
+    <string name="casio_interval_timer_default_label">Zamanlayıcı %1$d</string>
+    <string name="casio_interval_timer_total">Toplam: %1$s × %2$d = %3$s</string>
+    <string name="pref_casio_location_indicator_title">Konum göstergesi</string>
+    <string name="casio_location_indicator_add">Araç noktası ekle</string>
+    <string name="casio_location_indicator_active">Aktif konum</string>
+    <string name="casio_location_indicator_empty">Henüz kaydedilmiş hiçbir rota noktası yok</string>
+    <string name="casio_location_indicator_default_label">Konum %1$d</string>
+    <string name="casio_location_indicator_no_fix">GPS sinyali alınamıyor</string>
+    <string name="casio_location_indicator_invalid_coordinates">Geçersiz koordinatlar</string>
+    <string name="casio_location_indicator_use_current">Mevcut konumu kullan</string>
+    <string name="casio_location_indicator_import_gpx">GPX dosyasını içe aktar</string>
+    <string name="casio_location_indicator_export_gpx">GPX dosyasını dışa aktar</string>
+    <plurals name="casio_location_indicator_imported">
+        <item quantity="other">%1$d adet yol noktası içe aktarıldı</item>
+    </plurals>
+    <string name="casio_location_indicator_import_no_waypoints">Dosyada hiçbir yol noktası bulunamadı</string>
+    <string name="casio_location_indicator_import_failed">GPX dosyası içe aktarılamadı</string>
+    <string name="casio_location_indicator_exported">GPX dosyası dışa aktarıldı</string>
+    <string name="casio_location_indicator_empty_export">Dışa aktarılacak yol noktası yok</string>
+    <string name="casio_location_indicator_export_failed">GPX dosyası dışa aktarılamadı</string>
+    <string name="pref_casio_countdown_timer_title">Geri sayım sayacı (SS:DD:SS)</string>
+    <string name="pref_casio_pressure_energy_calc_title">Enerji hesaplaması için basınç verilerini kullanın</string>
+    <string name="pref_casio_compass_auto_correction_title">Pusula otomatik düzeltme</string>
+    <string name="pref_casio_altitude_interval_title">Rakım otomatik ölçüm aralığı</string>
+    <string name="pref_casio_altimeter_display_title">Rakım göstergesi</string>
+    <string name="pref_casio_mode_carousel_title">Mod karuseli</string>
+    <string name="pref_casio_mode_carousel_summary">Saat modlarını etkinleştirin ve sırasını değiştirin</string>
+    <string name="pref_casio_display_screens_title">Ekranlar</string>
+    <string name="pref_casio_display_screens_summary">Zaman tutma ekranlarını etkinleştirin ve sırasını değiştirin</string>
 </resources>
