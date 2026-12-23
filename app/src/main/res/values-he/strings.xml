@@ -308,14 +308,7 @@
     <string name="pref_summary_pebble_health_store_raw">הנתונים מאוחסנים כמו שהם, מה שיגרום להגדלת נפח מסד הנתונים לצד אפשרות לפענוח בעתיד.</string>
     <string name="action_db_management">ניהול נתונים</string>
     <string name="title_activity_db_management">ניהול נתונים</string>
-    <string name="activity_db_management_import_export_explanation">פעולות ייבוא/ייצוא משתמשות בנתיב הבא (מופיע להלן) במכשיר שלך. התיקייה הזאת חשופה ליישומוני Android אחרים ולמחשב שלך. נא לשים לב שהתיקייה הסרת על כל תוכנה תימחק בכל הסרת Gadgetbridge. הנתונים כוללים:
-\nExport_preference - הגדרות גלובליות
-\nExport_preference_MAC - הגדרות למכשיר מסוים
-\n Gadgetbridge - מסד נתוני מכשיר ופעילות
-\n Gadgetbridge_date - התאריך בוא ייוצא מסד הנתונים
-\n ‎*.gpx - הקלטות GPS
-\n ‎*.log - קובצי יומנים
-\nהקבצים שלך אמורים להיות (או ששם עליך להביא את מה שמיועד לייבוא) פה:</string>
+    <string name="activity_db_management_import_export_explanation">פעולות ייבוא/ייצוא משתמשות בנתיב הבא (מופיע להלן) במכשיר שלך. התיקייה הזאת חשופה ליישומוני Android אחרים ולמחשב שלך. נא לשים לב שהתיקייה הסרת על כל תוכנה תימחק בכל הסרת Gadgetbridge. הנתונים כוללים: \nExport_preference - הגדרות גלובליות \nExport_preference_MAC - הגדרות למכשיר מסוים \n Gadgetbridge - מסד נתוני מכשיר ופעילות \n Gadgetbridge_date - התאריך בוא ייוצא מסד הנתונים \n ‎*.gpx - הקלטות GPS \n ‎*.log - קובצי יומנים \nהקבצים שלך אמורים להיות (או ששם עליך להביא את מה שמיועד לייבוא) פה:</string>
     <string name="dbmanagementactivvity_cannot_access_export_path">לא ניתן לגשת לנתיב הייצוא. נא ליצור קשר עם המפתחים.</string>
     <string name="dbmanagementactivity_exported_to">ייוצא אל: %1$s</string>
     <string name="dbmanagementactivity_error_exporting_db">שגיאה בייצוא מסד הנתונים: %1$s</string>
@@ -2743,7 +2736,7 @@
     <string name="milliseconds_ms">מ״ש</string>
     <string name="prefs_hrv_monitoring_description">למדוד שונות קצב לב במהלך היום</string>
     <plurals name="pref_summary_calendar_lookahead">
-        <item quantity="other">לסנכרן עד %1s ימים של אירועי לוח שנה</item>
+        <item quantity="other">לסנכרן עד %1$d ימים של אירועי לוח שנה</item>
     </plurals>
     <string name="pref_title_calendar_lookahead">מספר הימים מראש</string>
     <string name="notif_battery_full">הסוללה של %1$s מלאה</string>

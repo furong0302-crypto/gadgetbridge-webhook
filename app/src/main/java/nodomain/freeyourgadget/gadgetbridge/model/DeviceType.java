@@ -104,6 +104,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.cycling_sensor.coordinator.C
 import nodomain.freeyourgadget.gadgetbridge.devices.divoom.PixooCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.dji.cameras.DjiOsmoAction4Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.concept2.Concept2PM5Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.coros.CorosNomadCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.coros.CorosPace3Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.domyos.DomyosT540Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.earfun.EarFunAirPro4Coordinator;
@@ -539,6 +540,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.moondrop.MoondropSpaceTravel
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.AdvanWatchSE1AICoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.AltVibeCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.Anko43725717Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.BSW037Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.BettdowFB051Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.BlackviewR60Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.C20Coordinator;
@@ -1440,6 +1442,7 @@ public enum DeviceType {
     GARETT_EVA(GarettEvaCoordinator::new),
     ADVAN_WATCH_SE1_AI(AdvanWatchSE1AICoordinator::new),
     BETTDOW_FB051(BettdowFB051Coordinator::new),
+    BSW037(BSW037Coordinator::new),
     B_AND_W_P_SERIES(BandWPSeriesDeviceCoordinator::new),
     EARFUN_AIR_S(EarFunAirSCoordinator::new),
     EARFUN_AIR_PRO_4(EarFunAirPro4Coordinator::new),
@@ -1486,6 +1489,7 @@ public enum DeviceType {
     OLLEE_WATCH_ONE(OlleeDeviceCoordinator::new),
     UNA_WATCH(UnaDeviceCoordinator::new),
     COROS_PACE_3(CorosPace3Coordinator::new),
+    COROS_NOMAD(CorosNomadCoordinator::new),
     ZEBLAZE_BEYOND_3_PRO(Beyond3ProCoordinator::new),
     ZEBLAZE_STRATOS_4_PRO(Stratos4ProCoordinator::new),
     QN_SCALE(QnScaleCoordinator::new),
