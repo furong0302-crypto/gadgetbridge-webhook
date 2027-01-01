@@ -2731,6 +2731,7 @@
     <string name="devicetype_huawei_watchfit4pro" translatable="false">Huawei Watch Fit 4 (Pro)</string>
     <string name="devicetype_huawei_watchfit5" translatable="false">Huawei Watch Fit 5</string>
     <string name="devicetype_huawei_watchfit5pro" translatable="false">Huawei Watch Fit 5 Pro</string>
+    <string name="devicetype_huawei_watchair" translatable="false">Huawei Watch Air</string>
     <string name="devicetype_huawei_watchultimate" translatable="false">Huawei Watch Ultimate</string>
     <string name="devicetype_huawei_watchultimate2" translatable="false">Huawei Watch Ultimate 2</string>
     <string name="devicetype_huawei_watch3" translatable="false">Huawei Watch 3 (Pro)</string>
@@ -3097,7 +3098,9 @@
     <string name="pref_title_contextual_arabic">Contextual Arabic</string>
     <string name="pref_summary_contextual_arabic">Enable this to support contextual Arabic</string>
     <string name="preferences_rtl_settings">Right To Left Support</string>
-    <string name="share_log">Share log</string>
+    <string name="share_log">Share or save log</string>
+    <string name="log_saved">Log saved</string>
+    <string name="log_save_failed">Failed to save the log</string>
     <string name="share_log_warning">Please keep in mind that Gadgetbridge log files may contain personal information, including health data, unique identifiers (such as a device\'s MAC address), and music preferences. Consider editing the file to remove this information before attaching it to a public issue report.</string>
     <string name="warning">Warning!</string>
     <string name="note">Note</string>
@@ -4742,6 +4745,10 @@
     <string name="controlcenter_set_parent_folder">Set parent folder</string>
     <string name="controlcenter_set_preferences">Set preferences</string>
     <string name="controlcenter_toggle_details">Toggle details</string>
+    <string name="device_card_detail_firmware_2">Firmware 2</string>
+    <string name="device_card_detail_hardware">Hardware</string>
+    <string name="device_card_detail_serial">Serial number</string>
+    <string name="device_card_detail_address_2">Address 2</string>
     <string name="controlcenter_connected_fraction">Connected: %1$d/%2$d</string>
     <string name="error_setting_parent_folder">Error setting parent folder: %s</string>
     <string name="error_deleting_device">Error deleting device: %s</string>
@@ -6530,6 +6537,7 @@ The result is the average of all the measurements.</string>
     <string name="service_failed_to_open_browser">Failed to open browser: %1$s</string>
     <string name="service_sso_login_successful">SSO login successful</string>
     <string name="service_invalid_server_url">Invalid server URL</string>
+    <string name="service_setup_unencrypted_warning">This connection is not encrypted. Anyone on the network can read your credentials.</string>
     <string name="service_verify_mfa">Verify MFA</string>
     <string name="service_enter_your_mfa_code">Enter your MFA code</string>
     <string name="service_login_successful">Login successful</string>
@@ -6552,6 +6560,9 @@ The result is the average of all the measurements.</string>
     <string name="prefs_online_fitness_trackers_summary">Configure how to reach and use online fitness trackers</string>
     <string name="warning_network_required_title">Network required</string>
     <string name="warning_network_required_summary">These integrations require network connectivity. Please install and enable the Internet Helper add-on app.</string>
+    <string name="activity_detail_upload_to">Upload to…</string>
+    <string name="activity_detail_upload_to_all">All services</string>
+    <string name="workout_upload_status_track_change_declined">The track changed, but replacing the activity on %1$s is turned off</string>
     <!-- %1$s in the pref_service_* strings is the name of an online fitness tracker -->
     <string name="pref_service_status_title">%1$s status</string>
     <string name="pref_service_log_in_title">Log in to %1$s</string>
@@ -6581,10 +6592,6 @@ The result is the average of all the measurements.</string>
     <string name="service_name_wanderer" translatable="false">Wanderer</string>
     <string name="endurain_uploading_started">Uploading to Endurain…</string>
     <string name="endurain_successfully_uploaded_toast">Successfully uploaded to Endurain</string>
-    <string name="endurain_error_while_uploading_toast">Error while uploading to Endurain</string>
-    <string name="activity_detail_upload_to_endurain">Upload to Endurain</string>
-    <string name="wanderer_toast_successfully_uploaded">Successfully uploaded to Wanderer</string>
-    <string name="wanderer_toast_upload_error">Wanderer upload error: %1$s</string>
     <string name="wanderer_unable_to_upload_gpx_file_toast">Unable to upload GPX file to Wanderer: %1$s</string>
     <string name="pref_wanderer_status_title">Wanderer status</string>
     <string name="pref_wanderer_enter_api_token_title">Enter Wanderer API token</string>
@@ -6592,7 +6599,6 @@ The result is the average of all the measurements.</string>
     <string name="pref_wanderer_log_out_title">Log out of Wanderer</string>
     <string name="pref_category_endurain" translatable="false">Endurain</string>
     <string name="pref_category_wanderer" translatable="false">Wanderer</string>
-    <string name="activity_detail_upload_to_wanderer">Upload GPX to Wanderer</string>
     <plurals name="select_at_least_option">
         <item quantity="one">Please select at least %1$d option</item>
         <item quantity="other">Please select at least %1$d options</item>
@@ -6605,9 +6611,6 @@ The result is the average of all the measurements.</string>
     <string name="pref_wanderer_auto_upload_summary">Automatically upload newly synced workouts with a GPS track to Wanderer</string>
     <string name="auto_upload_failed_notification_title">Workout upload failed</string>
     <string name="auto_upload_timed_out">Upload timed out</string>
-    <string name="auto_upload_failed_endurain">Endurain upload failed: %1$s</string>
-    <string name="auto_upload_failed_wanderer">Wanderer upload failed: %1$s</string>
-    <string name="auto_upload_endurain_remote_edited">The workout changed, but the activity edited on Endurain was left untouched.</string>
     <string name="auto_upload_endurain_remote_merged">The workout changed, but the activity on Endurain also holds data from another source and was left untouched</string>
     <string name="workout_upload_status_title">Upload status</string>
     <string name="workout_upload_status_uploaded">Uploaded</string>
@@ -7103,4 +7106,9 @@ The result is the average of all the measurements.</string>
     <string name="magic_touch_head_init_title">Massage head init</string>
     <string name="magic_touch_unplug_charger">Unplug the charger to control the massager</string>
     <string name="magic_touch_turn_on_first">Turn the massager on first</string>
+    <string name="activity_detail_upload_to_service">Upload to %1$s</string>
+    <string name="service_upload_succeeded">Successfully uploaded to %1$s</string>
+    <string name="service_upload_failed_generic">Error while uploading to %1$s</string>
+    <string name="service_upload_failed">%1$s upload error: %2$s</string>
+    <string name="service_remote_edited">The workout changed, but the activity on %1$s was edited there and was left untouched</string>
 </resources>

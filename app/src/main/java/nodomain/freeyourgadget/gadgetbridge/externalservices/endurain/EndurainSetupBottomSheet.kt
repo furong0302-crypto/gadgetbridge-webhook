@@ -31,7 +31,6 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -39,12 +38,14 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.R
+import nodomain.freeyourgadget.gadgetbridge.externalservices.ExternalServiceSetupBottomSheet
 import nodomain.freeyourgadget.gadgetbridge.externalservices.externalServiceLoginResultKey
+import nodomain.freeyourgadget.gadgetbridge.externalservices.serverAddressOf
 import nodomain.freeyourgadget.gadgetbridge.util.GB
 import nodomain.freeyourgadget.gadgetbridge.util.InternetUtils
 import org.slf4j.LoggerFactory
 
-class EndurainSetupBottomSheet : BottomSheetDialogFragment() {
+class EndurainSetupBottomSheet : ExternalServiceSetupBottomSheet() {
 
     private val LOG = LoggerFactory.getLogger(EndurainSetupBottomSheet::class.java)
 
@@ -308,13 +309,19 @@ class EndurainSetupBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun handleServerStep() {
-        val uri = serverInput.text.toString().toUri()
-        if (uri.scheme == null || uri.host == null) {
+        val uri = serverAddressOf(serverInput.text.toString())?.toUri()
+        if (uri == null) {
             serverLayout.error = getString(R.string.service_invalid_server_url)
             return
         }
         serverLayout.error = null
         val server = "${uri.scheme}://${uri.host}${if (uri.port > 0) ":${uri.port}" else ""}"
+        confirmServer(server) { connectTo(server) }
+    }
+
+    /** Asks [server] which ways to sign in it offers, and shows them. */
+    private fun connectTo(server: String) {
+        serverInput.setText(server)
         vm.server = server
         prefs.edit { putString(EndurainService.serverPrefKey, server) }
 
