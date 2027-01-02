@@ -113,6 +113,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.earfun.EarFunFreePro3Coordin
 import nodomain.freeyourgadget.gadgetbridge.devices.eightbitdo.EightBitDoMicroCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.evenrealities.G1DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.femometer.FemometerVinca2DeviceCoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.onestep.OneStepDmt4735bDeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak102.Ak102Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak75.Ak75ProCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak86.Ak86Coordinator;
@@ -676,6 +677,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreLifeTuneC
 import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreLifeTuneXRCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreMotion300Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreMotionPlusCoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreQ20iCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreQ30Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreR50iNCCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.soundcore.SoundcoreSpaceOneCoordinator;
@@ -1253,6 +1255,7 @@ public enum DeviceType {
     SOUNDCORE_MOTION300(SoundcoreMotion300Coordinator::new),
     SOUNDCORE_MOTION_PLUS(SoundcoreMotionPlusCoordinator::new),
     SOUNDCORE_Q30(SoundcoreQ30Coordinator::new),
+    SOUNDCORE_Q20I(SoundcoreQ20iCoordinator::new),
     SOUNDCORE_SPACE_ONE(SoundcoreSpaceOneCoordinator::new),
     SOUNDCORE_LIFE_TUNE(SoundcoreLifeTuneCoordinator::new),
     SOUNDCORE_LIFE_TUNE_XR(SoundcoreLifeTuneXRCoordinator::new),
@@ -1395,6 +1398,7 @@ public enum DeviceType {
     WITHINGS_SCANWATCH_LIGHT(WithingsScanwatchLightDeviceCoordinator::new),
     SONY_WENA_3(SonyWena3Coordinator::new),
     FEMOMETER_VINCA2(FemometerVinca2DeviceCoordinator::new),
+    ONE_STEP_DMT_4735B(OneStepDmt4735bDeviceCoordinator::new),
     PIXOO(PixooCoordinator::new),
     WEARFIT_HK8_PRO(WearFitCoordinator::new),
     WEARFIT_X9_ULTRA(WearfitX9UltraCoordinator::new),

@@ -20,6 +20,7 @@ import android.util.Size;
 
 import androidx.annotation.NonNull;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
@@ -53,9 +54,22 @@ public class MiWatchColorSportCoordinator extends XiaomiCoordinator {
         return DeviceKind.WATCH;
     }
 
+    // This watch has no apps, only watchfaces
+    @Override
+    public boolean supportsInstalledAppManagement(@NonNull final GBDevice device) {
+        return false;
+    }
+
     @Override
     public Size getScreenSize() {
         return new Size(454, 454);
+    }
+
+    @Override
+    public List<Size> getWatchfacePreviewSizes() {
+        return List.of(
+            new Size(234, 234)
+        );
     }
 
     @Override
